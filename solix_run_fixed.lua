@@ -397117,6 +397117,7 @@ task.spawn(function()
 
 																								cloneref(v43:GetMouse())
 																								n134 = bit32.bor(v126 - v87, 39264431)
+																							break -- [fix] boot body must run exactly once; the devirtualized loop had no exit and froze the game
 																							end
 
 																							debug_("[solix-ui] check_tamper passed")
