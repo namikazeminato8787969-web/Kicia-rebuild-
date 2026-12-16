@@ -396240,6 +396240,7 @@ task.spawn(function()
 
 																								if typeof(character) ~= v118 then
 																									task.wait() -- [fix] corrupted devirt call: was a numeric literal invoked as a function; wait for character spawn
+																									continue -- [fix] wait for character to spawn before running the one-shot boot body
 																								else
 																									local v119 = cloneref(character)
 																								end
