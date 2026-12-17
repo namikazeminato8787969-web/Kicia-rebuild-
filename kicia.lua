@@ -76631,3 +76631,159 @@ function K.Unload()
 end
 
 tbl17.j1()(boot)
+
+--==========================================================================
+--  Christmas decorations: snowfall, snow cap, garland on the menu window
+--==========================================================================
+do
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local localPlayer = Players.LocalPlayer
+
+    local function getGuiParents()
+        local candidates = {}
+        if type(gethui) == "function" then pcall(function() candidates[#candidates + 1] = gethui() end) end
+        pcall(function() candidates[#candidates + 1] = game:GetService("CoreGui") end)
+        pcall(function() candidates[#candidates + 1] = localPlayer:FindFirstChildOfClass("PlayerGui") end)
+        return candidates
+    end
+
+    local function findWindowRoot()
+        for _, parent in ipairs(getGuiParents()) do
+            if parent then
+                for _, label in ipairs(parent:GetDescendants()) do
+                    if label:IsA("TextLabel") and type(label.Text) == "string"
+                        and (label.Text:find("swiftnoob.lol", 1, true) or label.Text:find("KiciaHooker", 1, true)) then
+                        local node = label
+                        while node.Parent and not node.Parent:IsA("ScreenGui") do
+                            node = node.Parent
+                        end
+                        if node:IsA("GuiObject") then return node end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
+    task.spawn(function()
+        local root
+        for _ = 1, 40 do
+            root = findWindowRoot()
+            if root then break end
+            task.wait(0.5)
+        end
+        if not root then return end
+
+        local rng = Random.new()
+        local container = Instance.new("Frame")
+        container.Name = "ChristmasDecor"
+        container.BackgroundTransparency = 1
+        container.Size = UDim2.fromScale(1, 1)
+        container.ClipsDescendants = true
+        container.ZIndex = 500
+        container.Active = false
+        container.Parent = root
+
+        local function circle(parent, color, d, pos, z, transparency)
+            local f = Instance.new("Frame")
+            f.BackgroundColor3 = color
+            f.BackgroundTransparency = transparency or 0
+            f.BorderSizePixel = 0
+            f.Size = UDim2.fromOffset(d, d)
+            f.Position = pos
+            f.ZIndex = z
+            f.Active = false
+            f.Parent = parent
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(1, 0)
+            c.Parent = f
+            return f
+        end
+
+        -- snow cap along the top edge
+        local cap = Instance.new("Frame")
+        cap.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        cap.BorderSizePixel = 0
+        cap.Size = UDim2.new(1, 0, 0, 7)
+        cap.ZIndex = 501
+        cap.Active = false
+        cap.Parent = container
+        local capCorner = Instance.new("UICorner")
+        capCorner.CornerRadius = UDim.new(0, 7)
+        capCorner.Parent = cap
+        for i = 1, 12 do
+            local d = rng:NextInteger(8, 16)
+            circle(container, Color3.fromRGB(255, 255, 255), d,
+                UDim2.new(i / 13, rng:NextInteger(-6, 6), 0, -d / 2 + rng:NextInteger(0, 4)), 501)
+        end
+
+        -- garland under the cap
+        local garlandColors = {
+            Color3.fromRGB(224, 46, 60),
+            Color3.fromRGB(255, 210, 74),
+            Color3.fromRGB(64, 178, 92),
+        }
+        local str = Instance.new("Frame")
+        str.BackgroundColor3 = Color3.fromRGB(64, 178, 92)
+        str.BorderSizePixel = 0
+        str.Size = UDim2.new(1, -24, 0, 2)
+        str.Position = UDim2.fromOffset(12, 16)
+        str.ZIndex = 501
+        str.Active = false
+        str.Parent = container
+        for i = 1, 14 do
+            local d = rng:NextInteger(7, 11)
+            circle(container, garlandColors[(i - 1) % #garlandColors + 1], d,
+                UDim2.new(i / 15, rng:NextInteger(-4, 4), 0, 14 + math.abs(math.sin(i * 1.7)) * 10), 501)
+        end
+
+        -- snowfall
+        local flakes = {}
+        for _ = 1, 26 do
+            local d = rng:NextInteger(3, 7)
+            local flake = circle(container, Color3.fromRGB(255, 255, 255), d,
+                UDim2.new(rng:NextNumber(), 0, rng:NextNumber(), 0), 502, rng:NextNumber(0, 0.35))
+            flakes[#flakes + 1] = {
+                inst = flake,
+                speed = rng:NextNumber(35, 85),
+                swayAmp = rng:NextNumber(6, 20),
+                swayFreq = rng:NextNumber(0.5, 1.6),
+                phase = rng:NextNumber(0, math.pi * 2),
+                x = rng:NextNumber(),
+                y = rng:NextNumber(),
+            }
+        end
+
+        local t = 0
+        local conn
+        conn = RunService.Heartbeat:Connect(function(dt)
+            if not container.Parent then
+                conn:Disconnect()
+                return
+            end
+            local node = root
+            while node and not node:IsA("ScreenGui") do
+                if node.Visible == false then return end
+                node = node.Parent
+            end
+            t = t + dt
+            local height = math.max(container.AbsoluteSize.Y, 1)
+            for _, f in ipairs(flakes) do
+                f.y = f.y + f.speed * dt / height
+                if f.y > 1.02 then
+                    f.y = -0.02
+                    f.x = rng:NextNumber()
+                end
+                f.inst.Position = UDim2.new(f.x, math.sin(t * f.swayFreq + f.phase) * f.swayAmp, f.y, 0)
+            end
+        end)
+
+        if type(K) == "table" and type(K.cleanups) == "table" then
+            K.cleanups[#K.cleanups + 1] = function()
+                pcall(function() conn:Disconnect() end)
+                pcall(function() container:Destroy() end)
+            end
+        end
+    end)
+end
