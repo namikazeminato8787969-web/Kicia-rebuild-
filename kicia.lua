@@ -71588,7 +71588,7 @@ end
 -- Opt-in experiment, OFF by default: fire KH style's guns through the UE gun path (PlanUE: stand 3 studs above
 -- the target and send the encoded real origin) instead of KH's own path (_hitscanStrategy:Plan: the target's
 -- head hitbox and our rep root are glued to a far point above the map and a fixed dummy payload is sent).
--- The knife and everything else stay KH. Set getgenv().KiciaKHGunUE = true before running the script to try it.
+-- The knife and everything else stay KH. Set _G.KiciaKHGunUE = true before running the script to try it.
 local function khGunUE()
 local ok, value = pcall(function() return _G.KiciaKHGunUE end)
 return ok and value == true
