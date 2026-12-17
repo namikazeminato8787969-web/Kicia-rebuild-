@@ -17929,6 +17929,41 @@ end)
 end
 end
 
+do
+local presetSection = v121:AddSection({ Title = "Theme Presets", Side = "full" })
+local tbl21 = {
+    Christmas = {
+        Accent = Color3.fromRGB(232, 58, 68), Outline = Color3.fromRGB(54, 98, 68),
+        Background = Color3.fromRGB(7, 20, 12), ElementBackground = Color3.fromRGB(20, 46, 29),
+        TabButtonSelected = Color3.fromRGB(78, 26, 34), Unselected = Color3.fromRGB(130, 170, 145),
+        TextColor = Color3.fromRGB(255, 252, 244), ToggleCircleUnselected = Color3.fromRGB(112, 152, 124),
+        ToggleBackgroundUnselected = Color3.fromRGB(26, 58, 37),
+    },
+    Gothic = {
+        Accent = Color3.fromRGB(190, 28, 72), Outline = Color3.fromRGB(58, 16, 40),
+        Background = Color3.fromRGB(8, 4, 11), ElementBackground = Color3.fromRGB(15, 7, 18),
+        TabButtonSelected = Color3.fromRGB(66, 16, 44), Unselected = Color3.fromRGB(104, 76, 94),
+        TextColor = Color3.fromRGB(222, 200, 216), ToggleCircleUnselected = Color3.fromRGB(88, 48, 72),
+        ToggleBackgroundUnselected = Color3.fromRGB(22, 10, 20),
+    },
+    Blackout = {
+        Accent = Color3.fromRGB(197, 59, 59), Outline = Color3.fromRGB(24, 25, 24),
+        Background = Color3.fromRGB(0, 0, 0), ElementBackground = Color3.fromRGB(6, 6, 6),
+        TabButtonSelected = Color3.fromRGB(51, 65, 70), Unselected = Color3.fromRGB(75, 72, 72),
+        TextColor = Color3.fromRGB(197, 197, 197), ToggleCircleUnselected = Color3.fromRGB(70, 85, 87),
+        ToggleBackgroundUnselected = Color3.fromRGB(12, 13, 13),
+    },
+}
+for presetName, presetColors in next, tbl21 do
+    presetSection:AddButton({ Label = "Apply " .. presetName, OnClick = function()
+        for colorKey, colorValue in next, presetColors do
+            fn40(colorKey, colorValue)
+            if config ~= nil then pcall(config.Set, config, v119.appendPath(arg5, colorKey), colorValue) end
+        end
+    end })
+end
+end
+
 return { Page = v120, Grid = v121 }
 end
 
