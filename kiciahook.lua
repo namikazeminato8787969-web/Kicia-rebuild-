@@ -67337,6 +67337,22 @@ local bootFn = function()
         end
     end
 
+    -- CHRISTMAS THEME: overrides any older saved theme/config colours. Set to false to use your saved theme again.
+    local CHRISTMAS_FORCE_THEME = true
+    if CHRISTMAS_FORCE_THEME then
+        local xmas = {
+            Accent = Color3.fromRGB(232, 58, 68), Outline = Color3.fromRGB(54, 98, 68),
+            ElementBackground = Color3.fromRGB(20, 46, 29), TabButtonSelected = Color3.fromRGB(78, 26, 34),
+            Unselected = Color3.fromRGB(130, 170, 145), TextColor = Color3.fromRGB(255, 252, 244),
+            ToggleCircleUnselected = Color3.fromRGB(112, 152, 124), ToggleBackgroundUnselected = Color3.fromRGB(26, 58, 37),
+            TabHighlight = Color3.fromRGB(78, 26, 34), TabShadow = Color3.fromRGB(48, 22, 28),
+            Background = Color3.fromRGB(7, 20, 12),
+        }
+        for k, v in next, xmas do
+            if Theme.Tokens[k] ~= nil then pcall(Theme.refresh, k, v) end
+        end
+    end
+
     local registry = GlobalTrove:Add(tbl17.bK().new())
     local identities = GlobalTrove:Add(tbl17.bL().new(registry))
     local tags = GlobalTrove:Add(tbl17.bM().new(registry))

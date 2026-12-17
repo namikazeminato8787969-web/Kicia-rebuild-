@@ -2436,7 +2436,7 @@ return y.c
 end
 end
 do -- z
-local function fn35()return{Accent=Color3.fromRGB(224,46,60),Outline=Color3.fromRGB(38,74,52),Background=Color3.fromRGB(6,16,10),ElementBackground=Color3.fromRGB(17,36,24),TabButtonSelected=Color3.fromRGB(64,22,30),Unselected=Color3.fromRGB(122,156,134),TextColor=Color3.fromRGB(240,250,242),ToggleCircleUnselected=Color3.fromRGB(96,130,108),ToggleBackgroundUnselected=Color3.fromRGB(20,42,28),GradientTop=Color3.fromRGB(30,58,40),GradientMid=Color3.fromRGB(12,26,18),GradientDark=Color3.fromRGB(6,14,10),GradientDeep=Color3.fromRGB(2,6,4),TabHighlight=Color3.fromRGB(64,22,30),TabShadow=Color3.fromRGB(40,16,22)};end
+local function fn35()return{Accent=Color3.fromRGB(232,58,68),Outline=Color3.fromRGB(54,98,68),Background=Color3.fromRGB(7,20,12),ElementBackground=Color3.fromRGB(20,46,29),TabButtonSelected=Color3.fromRGB(78,26,34),Unselected=Color3.fromRGB(130,170,145),TextColor=Color3.fromRGB(255,252,244),ToggleCircleUnselected=Color3.fromRGB(112,152,124),ToggleBackgroundUnselected=Color3.fromRGB(26,58,37),GradientTop=Color3.fromRGB(38,78,50),GradientMid=Color3.fromRGB(15,36,23),GradientDark=Color3.fromRGB(8,21,13),GradientDeep=Color3.fromRGB(3,10,6),TabHighlight=Color3.fromRGB(78,26,34),TabShadow=Color3.fromRGB(48,22,28)};end
 
 tbl17.z = function()
 local z = tbl17.cache.z
@@ -20500,7 +20500,7 @@ return bi.c
 end
 end
 do -- bj
-local function fn35() tbl17 .a5();return{ColorAnimations={Entries= tbl17 .i().atomic({})},Notifications={Enabled=true,Side="TopLeft",Size=15,Font="Inconsolata",Offset=0},Theme={Accent=Color3.fromRGB(224,46,60),Outline=Color3.fromRGB(38,74,52),Background=Color3.fromRGB(6,16,10),ElementBackground=Color3.fromRGB(17,36,24),TabButtonSelected=Color3.fromRGB(64,22,30),Unselected=Color3.fromRGB(122,156,134),TextColor=Color3.fromRGB(240,250,242),ToggleCircleUnselected=Color3.fromRGB(96,130,108),ToggleBackgroundUnselected=Color3.fromRGB(20,42,28)},AutoExecuteScript={Enabled=false}};end
+local function fn35() tbl17 .a5();return{ColorAnimations={Entries= tbl17 .i().atomic({})},Notifications={Enabled=true,Side="TopLeft",Size=15,Font="Inconsolata",Offset=0},Theme={Accent=Color3.fromRGB(232,58,68),Outline=Color3.fromRGB(54,98,68),Background=Color3.fromRGB(7,20,12),ElementBackground=Color3.fromRGB(20,46,29),TabButtonSelected=Color3.fromRGB(78,26,34),Unselected=Color3.fromRGB(130,170,145),TextColor=Color3.fromRGB(255,252,244),ToggleCircleUnselected=Color3.fromRGB(112,152,124),ToggleBackgroundUnselected=Color3.fromRGB(26,58,37)},AutoExecuteScript={Enabled=false}};end
 
 tbl17.bj = function()
 local bj = tbl17.cache.bj
@@ -76543,18 +76543,18 @@ local boot = (function()
         end
     end
 
-    -- GOTH THEME: overrides any older saved theme/config colours. Set to false to use your saved theme again.
-    local GOTH_FORCE_THEME = true
-    if GOTH_FORCE_THEME then
-        local goth = {
-            Accent = Color3.fromRGB(190, 28, 72), Outline = Color3.fromRGB(58, 16, 40),
-            ElementBackground = Color3.fromRGB(15, 7, 18), TabButtonSelected = Color3.fromRGB(66, 16, 44),
-            Unselected = Color3.fromRGB(104, 76, 94), TextColor = Color3.fromRGB(222, 200, 216),
-            ToggleCircleUnselected = Color3.fromRGB(88, 48, 72), ToggleBackgroundUnselected = Color3.fromRGB(22, 10, 20),
-            TabHighlight = Color3.fromRGB(66, 16, 44), TabShadow = Color3.fromRGB(48, 10, 40),
-            Background = Color3.fromRGB(8, 4, 11),
+    -- CHRISTMAS THEME: overrides any older saved theme/config colours. Set to false to use your saved theme again.
+    local CHRISTMAS_FORCE_THEME = true
+    if CHRISTMAS_FORCE_THEME then
+        local xmas = {
+            Accent = Color3.fromRGB(232, 58, 68), Outline = Color3.fromRGB(54, 98, 68),
+            ElementBackground = Color3.fromRGB(20, 46, 29), TabButtonSelected = Color3.fromRGB(78, 26, 34),
+            Unselected = Color3.fromRGB(130, 170, 145), TextColor = Color3.fromRGB(255, 252, 244),
+            ToggleCircleUnselected = Color3.fromRGB(112, 152, 124), ToggleBackgroundUnselected = Color3.fromRGB(26, 58, 37),
+            TabHighlight = Color3.fromRGB(78, 26, 34), TabShadow = Color3.fromRGB(48, 22, 28),
+            Background = Color3.fromRGB(7, 20, 12),
         }
-        for k, v in next, goth do
+        for k, v in next, xmas do
             if Theme.Tokens[k] ~= nil then pcall(Theme.refresh, k, v) end
         end
     end
