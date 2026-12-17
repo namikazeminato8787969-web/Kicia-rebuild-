@@ -17938,6 +17938,8 @@ local tbl21 = {
         TabButtonSelected = Color3.fromRGB(78, 26, 34), Unselected = Color3.fromRGB(130, 170, 145),
         TextColor = Color3.fromRGB(255, 252, 244), ToggleCircleUnselected = Color3.fromRGB(112, 152, 124),
         ToggleBackgroundUnselected = Color3.fromRGB(26, 58, 37),
+        GradientTop = Color3.fromRGB(38, 78, 50), GradientMid = Color3.fromRGB(15, 36, 23),
+        GradientDark = Color3.fromRGB(8, 21, 13), GradientDeep = Color3.fromRGB(3, 10, 6),
     },
     Gothic = {
         Accent = Color3.fromRGB(190, 28, 72), Outline = Color3.fromRGB(58, 16, 40),
@@ -17945,6 +17947,8 @@ local tbl21 = {
         TabButtonSelected = Color3.fromRGB(66, 16, 44), Unselected = Color3.fromRGB(104, 76, 94),
         TextColor = Color3.fromRGB(222, 200, 216), ToggleCircleUnselected = Color3.fromRGB(88, 48, 72),
         ToggleBackgroundUnselected = Color3.fromRGB(22, 10, 20),
+        GradientTop = Color3.fromRGB(34, 10, 28), GradientMid = Color3.fromRGB(14, 5, 16),
+        GradientDark = Color3.fromRGB(7, 3, 9), GradientDeep = Color3.fromRGB(2, 1, 4),
     },
     Blackout = {
         Accent = Color3.fromRGB(197, 59, 59), Outline = Color3.fromRGB(24, 25, 24),
@@ -17952,12 +17956,17 @@ local tbl21 = {
         TabButtonSelected = Color3.fromRGB(51, 65, 70), Unselected = Color3.fromRGB(75, 72, 72),
         TextColor = Color3.fromRGB(197, 197, 197), ToggleCircleUnselected = Color3.fromRGB(70, 85, 87),
         ToggleBackgroundUnselected = Color3.fromRGB(12, 13, 13),
+        GradientTop = Color3.fromRGB(14, 16, 16), GradientMid = Color3.fromRGB(6, 6, 6),
+        GradientDark = Color3.fromRGB(3, 3, 3), GradientDeep = Color3.fromRGB(0, 0, 0),
     },
 }
 for presetName, presetColors in next, tbl21 do
     presetSection:AddButton({ Label = "Apply " .. presetName, OnClick = function()
+        if presetColors.Background ~= nil then fn40("Background", presetColors.Background) end
         for colorKey, colorValue in next, presetColors do
-            fn40(colorKey, colorValue)
+            if colorKey ~= "Background" then
+                fn40(colorKey, colorValue)
+            end
             if config ~= nil then pcall(config.Set, config, v119.appendPath(arg5, colorKey), colorValue) end
         end
     end })
