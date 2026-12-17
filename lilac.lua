@@ -55543,27 +55543,46 @@ v.modules["core/ui/app"] = function()
       local nbPlayers = gamemodules:getservice("Players")
       local nbRun = gamemodules:getservice("RunService")
       local nbState = { t0 = 0, boostAt = 0, fly = nil, stop = nil, stopIdx = -1, spawn = nil, list = {}, last = nil, started = false, mode = nil, voidState = 2, voidT = 0, lastRandTp = 0, hud = nil, lastClock = os.clock() }
+      local nbOrig = setmetatable({}, { __mode = "k" })
+      local function nbsetvis(obj, show)
+        if not obj then
+          return
+        end
+        local o = nbOrig[obj]
+        if not o then
+          o = { bg = obj.BackgroundTransparency, txt = obj.TextTransparency }
+          nbOrig[obj] = o
+        end
+        if show then
+          obj.BackgroundTransparency = o.bg
+          obj.TextTransparency = o.txt
+        else
+          obj.BackgroundTransparency = 1
+          obj.TextTransparency = 1
+        end
+        pcall(function()
+          local stroke = obj:FindFirstChildOfClass("UIStroke")
+          if stroke then
+            if not o.stroke then
+              o.stroke = stroke.Transparency
+            end
+            stroke.Transparency = show and o.stroke or 1
+          end
+        end)
+      end
       local function nbapplymobilevis()
         local showT = (flags["mobile_show_toggle_btn"] ~= false)
         local showL = (flags["mobile_show_lock_btn"] ~= false)
         pcall(function()
-          if ui.mobiletogglebtn then
-            ui.mobiletogglebtn.Visible = showT
-          end
-          if ui.mobiletoggleouter then
-            ui.mobiletoggleouter.Visible = showT
-          end
+          nbsetvis(ui.mobiletogglebtn, showT)
+          nbsetvis(ui.mobiletoggleouter, showT)
           if ui.mobiletogglerec and ui.mobiletogglerec.outer then
-            ui.mobiletogglerec.outer.Visible = showT
+            nbsetvis(ui.mobiletogglerec.outer, showT)
           end
-          if ui.mobilelockbtn then
-            ui.mobilelockbtn.Visible = showL
-          end
-          if ui.mobilelockouter then
-            ui.mobilelockouter.Visible = showL
-          end
+          nbsetvis(ui.mobilelockbtn, showL)
+          nbsetvis(ui.mobilelockouter, showL)
           if ui.mobilelockrec and ui.mobilelockrec.outer then
-            ui.mobilelockrec.outer.Visible = showL
+            nbsetvis(ui.mobilelockrec.outer, showL)
           end
         end)
       end
@@ -60047,16 +60066,18 @@ v.modules["core/ui/app"] = function()
         local showL = (flags["mobile_show_lock_btn"] ~= false)
         pcall(function()
           if ui.mobiletogglebtn then
-            ui.mobiletogglebtn.Visible = showT
+            ui.mobiletogglebtn.BackgroundTransparency = showT and 0 or 1
+            ui.mobiletogglebtn.TextTransparency = showT and 0 or 1
           end
           if ui.mobiletoggleouter then
-            ui.mobiletoggleouter.Visible = showT
+            ui.mobiletoggleouter.BackgroundTransparency = showT and 0 or 1
           end
           if ui.mobilelockbtn then
-            ui.mobilelockbtn.Visible = showL
+            ui.mobilelockbtn.BackgroundTransparency = showL and 0 or 1
+            ui.mobilelockbtn.TextTransparency = showL and 0 or 1
           end
           if ui.mobilelockouter then
-            ui.mobilelockouter.Visible = showL
+            ui.mobilelockouter.BackgroundTransparency = showL and 0 or 1
           end
         end)
       end
@@ -61045,6 +61066,205 @@ for path, value in pairs(Modules) do
 end
 end
 
+-- ===== combat/ragebot engine (rebuilt: the package was missing from the leak) =====
+lilac.modules["combat/ragebot/ragebot"] = function()
+  local genv = getgenv()
+  local lilac2 = genv.lilac
+  local gamemodules = lilac2.require(lilac2.core.gamemodules)
+  local gameservices = lilac2.require(lilac2.core.gameservices)
+  local players = gameservices.players
+  local runservice = gameservices.runservice
+  local index = {}
+  index.__index = index
+  function index.new()
+    local obj = setmetatable({}, index)
+    obj.enabled = false
+    obj.positioning = "None"
+    obj.chase = false
+    obj.healthlead = false
+    obj.onempty = "Reload"
+    obj.targetmode = "Closest"
+    obj.targeting = "Auto"
+    obj.target = nil
+    obj.conn = nil
+    obj.nextshot = 0
+    obj.fireuntil = 0
+    obj.firing = false
+    obj.stats_ = { teleporting = "No", plan = "None", plansleft = 0, target = nil, opponents = 0 }
+    return obj
+  end
+  function index.init(arg)
+    return arg
+  end
+  local function localroot()
+    local lp = players and players.LocalPlayer
+    local char = lp and lp.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    return root, hum
+  end
+  local function enemies()
+    local list = {}
+    local lp = players and players.LocalPlayer
+    if not lp then
+      return list
+    end
+    local myteam = lp.Team
+    for _, p in ipairs(players:GetPlayers()) do
+      if p ~= lp then
+        local same = false
+        if myteam ~= nil and p.Team == myteam then
+          same = true
+        end
+        if not same then
+          local c = p.Character
+          local hum = c and c:FindFirstChildOfClass("Humanoid")
+          local root = c and c:FindFirstChild("HumanoidRootPart")
+          if c and hum and root and hum.Health > 0 then
+            list[#list + 1] = { player = p, char = c, hum = hum, root = root }
+          end
+        end
+      end
+    end
+    return list
+  end
+  local function picktarget(arg)
+    local list = enemies()
+    arg.stats_.opponents = #list
+    if #list == 0 then
+      return nil
+    end
+    local myroot = localroot()
+    local best, bestd = nil, math.huge
+    for _, e in ipairs(list) do
+      local d = math.huge
+      if myroot then
+        d = (e.root.Position - myroot.Position).Magnitude
+      end
+      if d < bestd then
+        best, bestd = e, d
+      end
+    end
+    return best
+  end
+  local mech = nil
+  local function getmech(gm)
+    if mech then
+      return mech
+    end
+    local mc = gm and (gm.mechanicscontroller or ((type(gm.getcontroller) == "function") and gm:getcontroller("MechanicsController")))
+    if mc then
+      mech = mc
+    end
+    return mech
+  end
+  local function sendinput(gm, state)
+    local mc = getmech(gm)
+    if mc and type(mc.EquippedItemInput) == "function" then
+      pcall(function()
+        local old = nil
+        pcall(function()
+          old = getthreadidentity and getthreadidentity() or nil
+          pcall(setthreadidentity, 2)
+        end)
+        pcall(function()
+          mc:EquippedItemInput(state)
+        end)
+        if old then
+          pcall(setthreadidentity, old)
+        end
+      end)
+    end
+  end
+  function index.step(arg)
+    if not arg.enabled then
+      return
+    end
+    local myroot = localroot()
+    if not myroot then
+      return
+    end
+    local target = picktarget(arg)
+    arg.target = target and target.player or nil
+    arg.stats_.target = arg.target and arg.target.Name or nil
+    if not target then
+      arg.firing = false
+      arg.stats_.teleporting = "No"
+      return
+    end
+    arg.stats_.teleporting = (arg.positioning ~= "None") and "Yes" or "No"
+    if arg.positioning == "Teleport Behind" then
+      pcall(function()
+        local behind = target.root.CFrame * CFrame.new(0, 0, -6)
+        myroot.CFrame = CFrame.new(behind.Position, target.root.Position)
+      end)
+    elseif arg.positioning == "Teleport Close" then
+      pcall(function()
+        local dir = (target.root.Position - myroot.Position)
+        local dist = dir.Magnitude
+        if dist > 12 then
+          local goal = target.root.Position - dir.Unit * 8
+          myroot.CFrame = CFrame.new(goal, target.root.Position)
+        end
+      end)
+    end
+    local now = os.clock()
+    if now >= arg.nextshot then
+      arg.firing = true
+      arg.fireuntil = now + 0.25
+      arg.nextshot = now + 0.6
+    end
+    if arg.firing then
+      sendinput(gamemodules, "StartShooting")
+      if now >= arg.fireuntil then
+        arg.firing = false
+      end
+    end
+  end
+  function index.enable(arg)
+    arg.enabled = true
+    if not arg.conn and runservice and runservice.RenderStepped then
+      arg.conn = runservice.RenderStepped:Connect(function()
+        pcall(arg.step, arg)
+      end)
+    end
+  end
+  function index.disable(arg)
+    arg.enabled = false
+    arg.firing = false
+    if arg.conn then
+      pcall(arg.conn.Disconnect, arg.conn)
+      arg.conn = nil
+    end
+  end
+  function index.active(arg)
+    return arg.enabled
+  end
+  function index.stats(arg)
+    return arg.stats_
+  end
+  function index.setpositioning(arg, m)
+    arg.positioning = tostring(m or "None")
+  end
+  function index.setchase(arg, c)
+    arg.chase = c == true
+  end
+  function index.sethealthlead(arg, h)
+    arg.healthlead = h == true
+  end
+  function index.setonempty(arg, m)
+    arg.onempty = tostring(m or "Reload")
+  end
+  function index.settarget(arg, m)
+    arg.targetmode = tostring(m or "Closest")
+  end
+  function index.settargeting(arg, m)
+    arg.targeting = tostring(m or "Auto")
+  end
+  return index
+end
+
+
 -- ===== boot =====
 do
   local w = (type(warn) == "function") and warn or print
@@ -61058,6 +61278,82 @@ do
     warn("[lilac] core preload hit an error (continuing)")
   end
   local okApp, app = pcall(lilac.require, lilac.core.ui.app)
+  do
+    local st = rawget(lilac, "state")
+    if type(st) == "table" and type(st.registermodule) == "function" then
+      local engines = {
+        {"aimassist", lilac.combat and lilac.combat.aimassist},
+        {"silentaim", lilac.combat and lilac.combat.silentaim},
+        {"triggerbot", lilac.combat and lilac.combat.triggerbot},
+        {"flickbot", lilac.combat and lilac.combat.flickbot},
+        {"ragebot", lilac.combat and lilac.combat.ragebot and lilac.combat.ragebot.ragebot},
+        {"skeleton", lilac.render and lilac.render.skeleton},
+        {"esp", lilac.render and lilac.render.esp},
+        {"chams", lilac.render and lilac.render.chams},
+        {"occlusionchams", lilac.render and lilac.render.occlusionchams},
+        {"utilityesp", lilac.render and lilac.render.utilityesp},
+        {"nametags", lilac.render and lilac.render.nametags},
+        {"preview", lilac.render and lilac.render.preview},
+        {"viewmodel", lilac.render and lilac.render.viewmodel},
+        {"projectiles", lilac.render and lilac.render.projectiles},
+        {"bullettracers", lilac.render and lilac.render.bullettracers},
+        {"atmosphere", lilac.world and lilac.world.atmosphere},
+        {"lighting", lilac.world and lilac.world.lighting},
+        {"effects", lilac.world and lilac.world.effects},
+        {"camera", lilac.world and lilac.world.camera},
+        {"skyboxes", lilac.world and lilac.world.skyboxes},
+        {"weather", lilac.world and lilac.world.weather},
+        {"textures", lilac.world and lilac.world.textures},
+        {"skinchanger", lilac.cosmetics and lilac.cosmetics.skinchanger},
+        {"unlockall", lilac.cosmetics and lilac.cosmetics.unlockall},
+        {"cosmeticchangerui", lilac.cosmetics and lilac.cosmetics.cosmeticchangerui},
+        {"spoofers", lilac.cosmetics and lilac.cosmetics.spoofers},
+        {"level", lilac.spoofers and lilac.spoofers.level},
+        {"rankedelo", lilac.spoofers and lilac.spoofers.rankedelo},
+        {"rankedcharm", lilac.spoofers and lilac.spoofers.rankedcharm},
+        {"winstreak", lilac.spoofers and lilac.spoofers.winstreak},
+        {"badges", lilac.spoofers and lilac.spoofers.badges},
+        {"leaderboardhelper", lilac.spoofers and lilac.spoofers.leaderboardhelper},
+        {"gunmods", lilac.misc and lilac.misc.gunmods},
+        {"movement", lilac.misc and lilac.misc.movement},
+        {"hitsounds", lilac.misc and lilac.misc.hitsounds},
+        {"animations", lilac.misc and lilac.misc.animations},
+        {"hitnotifications", lilac.misc and lilac.misc.hitnotifications},
+        {"hitnumbers", lilac.misc and lilac.misc.hitnumbers},
+        {"autoqueue", lilac.misc and lilac.misc.autoqueue},
+        {"autoloadout", lilac.misc and lilac.misc.autoloadout},
+        {"autorespawn", lilac.misc and lilac.misc.autorespawn},
+        {"enemyranks", lilac.misc and lilac.misc.enemyranks},
+        {"spinninglogo", lilac.misc and lilac.misc.spinninglogo},
+        {"spinninglogoart", lilac.misc and lilac.misc.spinninglogoart},
+      }
+      local nbreg = 0
+      for _, e in ipairs(engines) do
+        local name, mod = e[1], e[2]
+        if st.modules[name] == nil then
+          local okE, inst = pcall(function()
+            local m = mod
+            if m ~= nil and rawget(m, "__path") ~= nil then
+              m = lilac.require(m)
+            end
+            if type(m) ~= "table" then
+              return nil
+            end
+            local i = (type(m.new) == "function" and m.new()) or m
+            return i
+          end)
+          if okE and type(inst) == "table" then
+            pcall(function()
+              st:registermodule(name, inst, false)
+            end)
+            rawset(lilac, name, inst)
+            nbreg += 1
+          end
+        end
+      end
+      w("[lilac] engines registered: " .. tostring(nbreg))
+    end
+  end
   if okApp and type(app) == "table" and type(app.Build) == "function" then
     local okBuild, errBuild = pcall(function()
       app:Build()
