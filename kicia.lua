@@ -1,15 +1,103 @@
 --==========================================================================
+--  Bypass module - runs first
+--==========================================================================
+do
+--==========================================================================
+--  Bypass module (text.txt) - included, runs on load
+--==========================================================================
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+
+local blockedKeywords = {"Kick", "Ban", "AC", "AntiCheat", "Memer", "Report", "Flag"}
+
+-- Block remote events and functions
+local function blockRemotes()
+    for _, descendant in pairs(ReplicatedStorage:GetDescendants()) do
+        if descendant:IsA("RemoteEvent") then
+            for _, keyword in pairs(blockedKeywords) do
+                if descendant.Name:find(keyword) then
+                    pcall(function()
+                        descendant.FireServer = function() return end
+                    end)
+                    print("Blocked RemoteEvent: " .. descendant.Name)
+                    break
+                end
+            end
+        elseif descendant:IsA("RemoteFunction") then
+            for _, keyword in pairs(blockedKeywords) do
+                if descendant.Name:find(keyword) then
+                    pcall(function()
+                        descendant.InvokeServer = function() return end
+                    end)
+                    print("Blocked RemoteFunction: " .. descendant.Name)
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- Remove anticheat from CoreGui
+local function removeAnticheat()
+    if CoreGui then
+        for _, descendant in pairs(CoreGui:GetDescendants()) do
+            if descendant.Name and descendant.Name:lower():find("anticheat") then
+                pcall(function()
+                    descendant:Destroy()
+                end)
+                print("Removed Anticheat: " .. descendant.Name)
+            end
+        end
+    end
+end
+
+-- Disable kick functions
+local function disableKicks()
+    pcall(function()
+        game.Kick = function() return end
+    end)
+    
+    if LocalPlayer then
+        pcall(function()
+            LocalPlayer.Kick = function() return end
+        end)
+    end
+end
+
+-- Reapply bypass on character respawn
+local function setupReapplication()
+    if LocalPlayer then
+        LocalPlayer.CharacterAdded:Connect(function()
+            task.wait(0.5)
+            blockRemotes()
+            print("Bypass reapplied after respawn")
+        end)
+    end
+end
+
+-- Execute all functions
+blockRemotes()
+removeAnticheat()
+disableKicks()
+setupReapplication()
+
+print("Bypass loaded - Made by West")
+end
+
+--==========================================================================
 --  swiftnoob.lol  -  Rivals
 --==========================================================================
 -- Corner logo: leave "" for the SNL text logo, or put a Roblox Image ID here to use a picture instead.
-getgenv().SNL_LOGO_IMAGE = getgenv().SNL_LOGO_IMAGE or ""
-if getgenv().KiciaRebuild and getgenv().KiciaRebuild.Unload then
-    pcall(getgenv().KiciaRebuild.Unload)
+_G.SNL_LOGO_IMAGE = _G.SNL_LOGO_IMAGE or ""
+if type(KiciaRebuild) == "table" and KiciaRebuild.Unload then
+    pcall(KiciaRebuild.Unload)
 end
 if not game:IsLoaded() then game.Loaded:Wait() end
 
 local K = { connections = {}, cleanups = {}, destroyed = false }
-getgenv().KiciaRebuild = K
+KiciaRebuild = K
 -- build marker: shows in the F9 console so you can tell which copy of the script is running
 K.Build = "Kicia Rebuild Christmas 2026-12: Kicia aimbot + Nebula counters, Christmas theme"
 warn("[Kicia Rebuild] build " .. K.Build)
@@ -66,7 +154,7 @@ function K.onUnload(f) K.cleanups[#K.cleanups + 1] = f end
 --  unchanged (same return values, yields still work).
 --==========================================================================
 do
-    local env = getgenv()
+    local env = _G
     local oldPcall = env.__KiciaOrigPcall or pcall
     env.__KiciaOrigPcall = oldPcall
     local S = { total = 0, keys = {}, nkeys = 0, new = {}, lines = 0, dropped = 0, busy = false }
@@ -779,7 +867,7 @@ local getconnections = K.fn("getconnections") or function() return {} end
 local setclipboard = K.fn("setclipboard") or K.fn("toclipboard") or function() end
 local InstanceHandle
 pcall(function() InstanceHandle = getfenv(0).InstanceHandle end)
-if InstanceHandle == nil then pcall(function() InstanceHandle = getgenv().InstanceHandle end) end
+if InstanceHandle == nil then pcall(function() InstanceHandle = _G.InstanceHandle end) end
 if InstanceHandle == nil then InstanceHandle = { new = function(x) return x end } end
 --  The modules the decompiler lost (their bodies are `fn35(...) end` in
 --  the dump), rebuilt from how the rest of Kicia's code calls them.
@@ -16009,7 +16097,7 @@ arg3:Bind(imageLabel, v86[156], "Accent")
 end
 imageLabel.Parent = frame2
 if image ~= nil and image == K.LithiumLogo then
-    local snlImg = tostring(getgenv().SNL_LOGO_IMAGE or ""):match("%d+")
+    local snlImg = tostring(_G.SNL_LOGO_IMAGE or ""):match("%d+")
     if snlImg then
         imageLabel.Image = "rbxassetid://" .. snlImg
     else
@@ -16661,7 +16749,7 @@ else
 arg:Bind(instance, "ImageColor3", "Accent")
 end
 if image ~= nil and image == K.LithiumLogo then
-    local snlImg = tostring(getgenv().SNL_LOGO_IMAGE or ""):match("%d+")
+    local snlImg = tostring(_G.SNL_LOGO_IMAGE or ""):match("%d+")
     if snlImg then
         instance.Image = "rbxassetid://" .. snlImg
     else
@@ -34396,7 +34484,7 @@ index2._Load = function(arg)
 if arg._restore ~= nil then
 return v116.VoidOk
 end
-if getgenv().KiciaNoRepHook == true then
+if _G.KiciaNoRepHook == true then
 return v116.VoidOk
 end
 local v119 = v102(replicatedController, "_ObjectChanged")
@@ -64155,7 +64243,7 @@ end
 end
 do -- jf
 local function fn35()local I,W= tbl17 .bG(), tbl17 .aE(); tbl17 .hN();local N,P,a,e,c,E,p,T= tbl17 .h_(), tbl17 .ij(), tbl17 .ip(), tbl17 .n(), tbl17 .iw(), tbl17 .i_(), tbl17 .je(),cloneref(game:GetService("Players")).LocalPlayer;return function(l)
-if getgenv().KhForceMobileUi==true then W.ForceMobileLayout();end
+if _G.KhForceMobileUi==true then W.ForceMobileLayout();end
 local function build()
 local t=W.Menu.new({Icon=K.LithiumLogo,Title="swiftnoob.lol | Rivals",Directory=K.AccountDir,Config=l.ReactiveStoreAdapter,ColorAnimation=l.ColorAnimation,Persistence=I,State=l.GeneralState,StateData=l.GeneralStateData,OnUnload=function()e:Destroy();end})
 e:Add(t)
@@ -64166,7 +64254,7 @@ P(l,t);E(l,t);c(l,t);N(l,t);p(l,t);a(l,t);t:AddSettingsTab()
 return t
 end
 local t=build()
-t:SetVisible(not(l.GeneralStateData.SilentLoad==true or getgenv().SILENT==true),true)
+t:SetVisible(not(l.GeneralStateData.SilentLoad==true or _G.SILENT==true),true)
 end;end
 
 tbl17.jf = function()
@@ -66643,8 +66731,8 @@ local v122 = (flag19 and { tbl19 } or { tbl21 })[v86[63]]
 -- next request the server is expected to honour (_nextLikelyShotRequestAt, from the weapon's ShootCooldown /
 -- burst settings), so requests before that time are held back; the position still follows the plan.
 -- OFF by default (the original path sent a request every frame and used to hit, so this is only an
--- experiment): set getgenv().KiciaKHGunPace = true before running the script to turn it on.
-local okPace, paceOn = pcall(function() return getgenv().KiciaKHGunPace == true end)
+-- experiment): set _G.KiciaKHGunPace = true before running the script to turn it on.
+local okPace, paceOn = pcall(function() return _G.KiciaKHGunPace == true end)
 if okPace and paceOn and os.clock() < (arg4._nextLikelyShotRequestAt or 0) then
 K.RagePaced = (K.RagePaced or 0) + 1
 return n, nil
@@ -68667,7 +68755,7 @@ local function rageIsDeflecting(player)
 		if ok and type(cd) == "number" and tick() < cd then return true end
 	end
 	-- Fallback: katana-deflect bookkeeping from silent-aim block.
-	local shared = getgenv().InstanceKatanaUsers
+	local shared = _G.InstanceKatanaUsers
 	if type(shared) == "table" and shared[player] then return true end
 	return false
 end
@@ -68711,7 +68799,7 @@ end
 
 -- Is this player flagged by the hacker detector (movement anomaly)?
 local function rageIsHacker(player)
-	local flagged = getgenv().InstanceHackerFlagged
+	local flagged = _G.InstanceHackerFlagged
 	return type(flagged) == "table" and flagged[player] == true
 end
 
@@ -68748,7 +68836,7 @@ end
 -- option. Shared with the Target HUD through MD3.LYMonsters.
 local monsters = { Enabled = false, Types = nil } -- Types: set of picked labels, nil = all
 MD3.LYMonsters = monsters
-getgenv().LYRage = rage -- read-only peek for debugging (Auto state, timers)
+_G.LYRage = rage -- read-only peek for debugging (Auto state, timers)
 local enemyController
 
 -- The game has one class per zombie kind; the plain zombie is the base enemy class.
@@ -69670,7 +69758,7 @@ function rage.setRepRoot(root, part)
 	if type(hide) ~= "function" or not root then return false end
 	local target = part or root
 	local value = target
-	local handle = getgenv().InstanceHandle
+	local handle = _G.InstanceHandle
 	if type(handle) == "table" and type(handle.new) == "function" then
 		local okHandle, made = pcall(handle.new, target)
 		if okHandle and made ~= nil then value = made end
@@ -70315,8 +70403,8 @@ local function rageFire()
 			nil
 		)
 	end)
-	if type(getgenv().InstanceMarkCombatShot) == "function" then
-		getgenv().InstanceMarkCombatShot()
+	if type(_G.InstanceMarkCombatShot) == "function" then
+		_G.InstanceMarkCombatShot()
 	end
 	return true
 end
@@ -71502,7 +71590,7 @@ end
 -- head hitbox and our rep root are glued to a far point above the map and a fixed dummy payload is sent).
 -- The knife and everything else stay KH. Set getgenv().KiciaKHGunUE = true before running the script to try it.
 local function khGunUE()
-local ok, value = pcall(function() return getgenv().KiciaKHGunUE end)
+local ok, value = pcall(function() return _G.KiciaKHGunUE end)
 return ok and value == true
 end
 
@@ -76495,7 +76583,7 @@ function K.Unload()
     K.destroyed = true
     for _, f in ipairs(K.cleanups) do pcall(f) end
     pcall(function() GlobalTrove:Destroy() end)
-    if getgenv().KiciaRebuild == K then getgenv().KiciaRebuild = nil end
+    if KiciaRebuild == K then KiciaRebuild = nil end
 end
 
 tbl17.j1()(boot)
