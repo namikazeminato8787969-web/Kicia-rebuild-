@@ -7,6 +7,9 @@
     themselves fall back to. Tune inferred values in the core/constants block below.
 ]]
 
+-- private registry: the script never touches the executor's real getgenv()
+local __lilac_genv = {}
+local getgenv = function() return __lilac_genv end
 -- ===== lilac core runtime (reconstructed) =====
 -- Rebuilds the loader the obfuscated distribution provided: module registry,
 -- lazy module handles, and the core modules the feature packages require.
@@ -364,8 +367,11 @@ lilac.modules["core/autoload"] = function()
     return {}
   end
   index.getautoload = function()
-    index.json = readjson(autoloadpath())
-    return index.json
+    local j = readjson(autoloadpath())
+    index.json = j
+    if type(j) == "string" then return j end
+    if type(j) == "table" then return j.name end
+    return nil
   end
   index.hasautoload = function()
     if type(g.isfile) == "function" then
@@ -375,7 +381,11 @@ lilac.modules["core/autoload"] = function()
     return false
   end
   index.setautoload = function(_, tbl)
-    index.json = tbl or {}
+    if type(tbl) == "string" then
+      index.json = tbl
+    else
+      index.json = tbl or {}
+    end
     if type(g.writefile) == "function" then
       local hs = game:GetService("HttpService")
       pcall(function()
@@ -696,15 +706,15 @@ end
 -- ===== core/constants (generated; inferred values are best-effort) =====
 lilac.modules["core/constants"] = function()
   local constants = {}
-  constants.HEADSHOT_IMAGE = 0 --[inferred]
-  constants.IS_MATCHMAKING_SERVER = 0 --[inferred]
-  constants.MAX_EQUIPPABLE_EMOTES = 0 --[inferred]
+  constants.HEADSHOT_IMAGE = 1 --[inferred]
+  constants.IS_MATCHMAKING_SERVER = 1 --[inferred]
+  constants.MAX_EQUIPPABLE_EMOTES = 1 --[inferred]
   constants.kAccessoriesFillFlag = "lilac" --[inferred]
-  constants.kAccessoriesFillModes = {} --[inferred]
-  constants.kAccessoriesFillRotation = 0 --[inferred]
-  constants.kAcquireCacheTtl = 0.016 --[fallback]
-  constants.kAimAssistBind = 0 --[inferred]
-  constants.kAimCurveFloor = 0 --[inferred]
+  constants.kAccessoriesFillModes = {} --[override]
+  constants.kAccessoriesFillRotation = {} --[inferred]
+  constants.kAcquireCacheTtl = 0.016 --[override]
+  constants.kAimAssistBind = 1 --[inferred]
+  constants.kAimCurveFloor = 1 --[inferred]
   constants.kAimCurveScale = 0.5 --[inferred]
   constants.kAimDefaultDeactivateOnMeleeUtility = false --[fallback]
   constants.kAimDefaultDistanceCap = 10 --[inferred]
@@ -712,70 +722,70 @@ lilac.modules["core/constants"] = function()
   constants.kAimDefaultFovColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kAimDefaultFovDeg = 20 --[fallback]
   constants.kAimDefaultMaxSpeed = 50 --[inferred]
-  constants.kAimDefaultPart = 0 --[inferred]
+  constants.kAimDefaultPart = "Head" --[override]
   constants.kAimDefaultPredictionMs = 50 --[inferred]
   constants.kAimDefaultRandomness = 0 --[fallback]
   constants.kAimDefaultReactionTime = 0 --[fallback]
   constants.kAimDefaultScopeCheck = false --[fallback]
-  constants.kAimDefaultScopeWeapons = {} --[inferred]
-  constants.kAimDefaultSmoothing = 0 --[inferred]
-  constants.kAimDefaultSmoothness = 0 --[inferred]
+  constants.kAimDefaultScopeWeapons = {"Sniper","Revolver"} --[override]
+  constants.kAimDefaultSmoothing = 1 --[inferred]
+  constants.kAimDefaultSmoothness = 1 --[inferred]
   constants.kAimDefaultSpeed = 50 --[inferred]
   constants.kAimDefaultSwitchDelay = 0.25 --[inferred]
-  constants.kAimDefaultTrackAssist = 0 --[inferred]
+  constants.kAimDefaultTrackAssist = 1 --[inferred]
   constants.kAimFallbackScopeWeaponNames = {} --[inferred]
   constants.kAimFlickTime = 0.25 --[inferred]
   constants.kAimForgetTime = 0.25 --[inferred]
-  constants.kAimFovDegMax = 10 --[inferred]
-  constants.kAimJumpReset = 0 --[inferred]
-  constants.kAimLosCacheTtl = 0.1 --[fallback]
-  constants.kAimMaxStep = 0 --[inferred]
+  constants.kAimFovDegMax = 89 --[override]
+  constants.kAimJumpReset = 1 --[inferred]
+  constants.kAimLosCacheTtl = 0.05 --[override]
+  constants.kAimMaxStep = 1 --[inferred]
   constants.kAimPartHysteresisDeg = 5 --[inferred]
   constants.kAimPitchLimit = 8 --[inferred]
   constants.kAimPursuitMin = 0.1 --[inferred]
   constants.kAimPursuitSpan = 0.25 --[inferred]
-  constants.kAimRandomSpread = 0 --[inferred]
+  constants.kAimRandomSpread = 1 --[inferred]
   constants.kAimRetainScale = 0.5 --[inferred]
   constants.kAimSettleMin = 0.1 --[inferred]
   constants.kAimSettleOmega = 50 --[inferred]
   constants.kAimSettleSpan = 0.25 --[inferred]
-  constants.kAimSmoothingStretch = 0 --[inferred]
-  constants.kAimStickiness = 0 --[inferred]
+  constants.kAimSmoothingStretch = 1 --[inferred]
+  constants.kAimStickiness = 1 --[inferred]
   constants.kAimSwitchDeg = 5 --[inferred]
   constants.kAimVelocityCap = 10 --[inferred]
-  constants.kAimVelocityFilter = 0 --[inferred]
+  constants.kAimVelocityFilter = 1 --[inferred]
   constants.kAimWanderShare = 0.5 --[inferred]
   constants.kAimWanderSpeed = 50 --[inferred]
-  constants.kAnimClipPad = 6 --[fallback]
-  constants.kAnimHideOvershoot = 6 --[fallback]
-  constants.kAnimationMap = {} --[inferred]
-  constants.kAnimationNames = {} --[fallback]
+  constants.kAnimClipPad = 6 --[override]
+  constants.kAnimHideOvershoot = 6 --[override]
+  constants.kAnimationMap = {} --[override]
+  constants.kAnimationNames = {} --[override]
   constants.kArrayListDefaultBackgroundTransparency = 30 --[fallback]
-  constants.kArrayListDefaultCornerRadius = 6 --[fallback]
-  constants.kArrayListDefaultPadding = 1 --[fallback]
-  constants.kArrayListDefaultTextSize = 14 --[fallback]
-  constants.kArrayListExcludedFlags = 0 --[inferred]
-  constants.kArrayListKeybindGap = 6 --[fallback]
-  constants.kArrayListMasterFlagSuffix = "lilac" --[inferred]
-  constants.kAspectPresets = {} --[inferred]
-  constants.kAssetFolder = "lilac/assets" --[inferred]
-  constants.kAtmosphereProperties = {} --[inferred]
-  constants.kAutoLoadoutBounceBackoff = 0 --[inferred]
+  constants.kArrayListDefaultCornerRadius = 8 --[override]
+  constants.kArrayListDefaultPadding = 6 --[override]
+  constants.kArrayListDefaultTextSize = 14 --[override]
+  constants.kArrayListExcludedFlags = {} --[override]
+  constants.kArrayListKeybindGap = 6 --[override]
+  constants.kArrayListMasterFlagSuffix = "_enabled" --[override]
+  constants.kAspectPresets = {} --[override]
+  constants.kAssetFolder = "lilac/assets" --[override]
+  constants.kAtmosphereProperties = {} --[override]
+  constants.kAutoLoadoutBounceBackoff = 1 --[inferred]
   constants.kAutoLoadoutBounceLimit = 8 --[inferred]
   constants.kAutoLoadoutBounceWindow = 0.25 --[inferred]
-  constants.kAutoLoadoutClasses = {} --[inferred]
+  constants.kAutoLoadoutClasses = {} --[override]
   constants.kAutoLoadoutDelay = 0.25 --[inferred]
-  constants.kAutoLoadoutNone = 0 --[inferred]
-  constants.kAutoLoadoutPages = {} --[inferred]
+  constants.kAutoLoadoutNone = 1 --[inferred]
+  constants.kAutoLoadoutPages = {} --[override]
   constants.kAutoLoadoutRetryDelay = 0.25 --[inferred]
-  constants.kAutoLoadoutTick = 0 --[inferred]
+  constants.kAutoLoadoutTick = 1 --[inferred]
   constants.kAutoQueueArcadeGap = 0.25 --[inferred]
   constants.kAutoQueueArcadeJoinGap = 0.25 --[inferred]
-  constants.kAutoQueueBackoff = 0 --[inferred]
+  constants.kAutoQueueBackoff = 1 --[inferred]
   constants.kAutoQueueConfirmWait = 0.25 --[inferred]
-  constants.kAutoQueueDefaultMode = 0 --[inferred]
+  constants.kAutoQueueDefaultMode = "Normal" --[override]
   constants.kAutoQueueDirectTries = 8 --[inferred]
-  constants.kAutoQueueJoinTimeout = 0 --[inferred]
+  constants.kAutoQueueJoinTimeout = 1 --[inferred]
   constants.kAutoQueueLeaveTries = 8 --[inferred]
   constants.kAutoQueueLeaveWait = 0.25 --[inferred]
   constants.kAutoQueueMatchOverDelay = 0.25 --[inferred]
@@ -784,17 +794,17 @@ lilac.modules["core/constants"] = function()
   constants.kAutoQueueOverGap = 0.25 --[inferred]
   constants.kAutoQueuePlayAgainWait = 0.25 --[inferred]
   constants.kAutoQueueSwitchGap = 0.25 --[inferred]
-  constants.kAutoQueueTick = 0 --[inferred]
+  constants.kAutoQueueTick = 1 --[inferred]
   constants.kAutoRespawnInterval = 0.25 --[inferred]
   constants.kAutoRespawnRetry = 0.25 --[inferred]
-  constants.kAutoloadFileName = "autoload" --[inferred]
-  constants.kAutomationFlags = 0 --[inferred]
-  constants.kAvatarImageNames = {} --[inferred]
-  constants.kAvatarOriginalInstances = 0 --[inferred]
+  constants.kAutoloadFileName = "autoload" --[override]
+  constants.kAutomationFlags = 1 --[inferred]
+  constants.kAvatarImageNames = {} --[override]
+  constants.kAvatarOriginalInstances = {} --[override]
   constants.kBackstabClaimHold = 0.35 --[fallback]
-  constants.kBadgeAttributes = 0 --[inferred]
-  constants.kBannedCosmeticNames = {} --[inferred]
-  constants.kBuiltinThemePresets = {} --[inferred]
+  constants.kBadgeAttributes = {} --[override]
+  constants.kBannedCosmeticNames = {} --[override]
+  constants.kBuiltinThemePresets = {} --[override]
   constants.kCalibAcquireWindow = 0.25 --[inferred]
   constants.kCalibButtonWidth = 8 --[inferred]
   constants.kCalibCapMaxDeg = 5 --[inferred]
@@ -803,67 +813,67 @@ lilac.modules["core/constants"] = function()
   constants.kCalibCardWidth = 8 --[inferred]
   constants.kCalibCurveFlat = 1 --[inferred]
   constants.kCalibCurveReg = 1 --[inferred]
-  constants.kCalibDim = 0 --[inferred]
+  constants.kCalibDim = 1 --[inferred]
   constants.kCalibDimTextColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCalibDotRadiusDeg = 5 --[inferred]
   constants.kCalibDuration = 0.25 --[inferred]
-  constants.kCalibEdgeLookahead = 0 --[inferred]
+  constants.kCalibEdgeLookahead = 1 --[inferred]
   constants.kCalibEdgeMargin = 8 --[inferred]
   constants.kCalibErrCapDeg = 5 --[inferred]
   constants.kCalibErrFloorDeg = 5 --[inferred]
   constants.kCalibFirstJumpMax = 10 --[inferred]
   constants.kCalibFirstJumpMin = 0.1 --[inferred]
   constants.kCalibFitBudget = 8 --[inferred]
-  constants.kCalibFitMaxSeconds = 0 --[inferred]
+  constants.kCalibFitMaxSeconds = 1 --[inferred]
   constants.kCalibFlipMax = 10 --[inferred]
   constants.kCalibFlipMin = 0.1 --[inferred]
   constants.kCalibGridColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCalibHoldTime = 0.25 --[inferred]
-  constants.kCalibJumpFit = 0 --[inferred]
+  constants.kCalibJumpFit = 1 --[inferred]
   constants.kCalibJumpGapMax = 10 --[inferred]
   constants.kCalibJumpGapMin = 0.1 --[inferred]
   constants.kCalibJumpMaxDeg = 5 --[inferred]
   constants.kCalibJumpMinDeg = 5 --[inferred]
-  constants.kCalibJumpReach = 0 --[inferred]
+  constants.kCalibJumpReach = 1 --[inferred]
   constants.kCalibJumpSlackDeg = 5 --[inferred]
   constants.kCalibJumpTries = 8 --[inferred]
-  constants.kCalibLagDefault = 0 --[inferred]
+  constants.kCalibLagDefault = 0.25 --[override]
   constants.kCalibLagMaxMs = 50 --[inferred]
   constants.kCalibLagMinMs = 50 --[inferred]
   constants.kCalibLagMinSpeedDeg = 5 --[inferred]
   constants.kCalibLeadMaxMs = 50 --[inferred]
   constants.kCalibLostDeg = 5 --[inferred]
   constants.kCalibMarkerColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCalibMaxEvals = 0 --[inferred]
-  constants.kCalibMinOnTarget = 0 --[inferred]
-  constants.kCalibNodeStep = 0 --[inferred]
-  constants.kCalibOffTolerance = 0 --[inferred]
+  constants.kCalibMaxEvals = 1 --[inferred]
+  constants.kCalibMinOnTarget = 1 --[inferred]
+  constants.kCalibNodeStep = 1 --[inferred]
+  constants.kCalibOffTolerance = 1 --[inferred]
   constants.kCalibOnsetDefault = 1 --[inferred]
   constants.kCalibOnsetDeg = 5 --[inferred]
   constants.kCalibOnsetShare = 0.5 --[inferred]
   constants.kCalibOnsetWindow = 0.25 --[inferred]
-  constants.kCalibPathStep = 0 --[inferred]
+  constants.kCalibPathStep = 1 --[inferred]
   constants.kCalibPlayColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCalibPlayHeight = 5 --[inferred]
   constants.kCalibReactionMaxMs = 50 --[inferred]
-  constants.kCalibReplayMarker = 0 --[inferred]
-  constants.kCalibRestFilter = 0 --[inferred]
-  constants.kCalibRestMinSamples = 0 --[inferred]
-  constants.kCalibRestReach = 0 --[inferred]
+  constants.kCalibReplayMarker = 1 --[inferred]
+  constants.kCalibRestFilter = 1 --[inferred]
+  constants.kCalibRestMinSamples = 1 --[inferred]
+  constants.kCalibRestReach = 1 --[inferred]
   constants.kCalibRestSpeedDeg = 5 --[inferred]
-  constants.kCalibRestartGain = 0 --[inferred]
+  constants.kCalibRestartGain = 1 --[inferred]
   constants.kCalibRiseMax = 10 --[inferred]
   constants.kCalibRiseMaxDeg = 5 --[inferred]
   constants.kCalibRiseMin = 0.1 --[inferred]
-  constants.kCalibScreenEvals = 0 --[inferred]
-  constants.kCalibSearchGrow = 0 --[inferred]
-  constants.kCalibSearchLeast = 0 --[inferred]
-  constants.kCalibSearchMost = 0 --[inferred]
-  constants.kCalibSearchStart = 0 --[inferred]
+  constants.kCalibScreenEvals = 1 --[inferred]
+  constants.kCalibSearchGrow = 1 --[inferred]
+  constants.kCalibSearchLeast = 1 --[inferred]
+  constants.kCalibSearchMost = 1 --[inferred]
+  constants.kCalibSearchStart = 1 --[inferred]
   constants.kCalibSettleDelay = 0.25 --[inferred]
   constants.kCalibSettleShare = 0.5 --[inferred]
   constants.kCalibSimRate = 0.05 --[inferred]
-  constants.kCalibSlopeMinReaches = 0 --[inferred]
+  constants.kCalibSlopeMinReaches = 1 --[inferred]
   constants.kCalibSlots = {} --[inferred]
   constants.kCalibStartTilts = {} --[inferred]
   constants.kCalibStatNames = {} --[inferred]
@@ -872,20 +882,20 @@ lilac.modules["core/constants"] = function()
   constants.kCalibStrafeMinDeg = 5 --[inferred]
   constants.kCalibTailTime = 0.25 --[inferred]
   constants.kCalibTrackColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCalibWarmup = 0 --[inferred]
+  constants.kCalibWarmup = 1 --[inferred]
   constants.kCalibWarnHeight = 5 --[inferred]
   constants.kCalibWideButtonWidth = 8 --[inferred]
   constants.kChamsAdornCheckInterval = 0.25 --[inferred]
-  constants.kChamsBodyParts = {"Head","UpperTorso","LowerTorso","Torso","HumanoidRootPart","Left Arm","Right Arm","Left Leg","Right Leg","LeftHand","RightHand"} --[inferred]
-  constants.kChamsGlowSizeOffset = 0 --[inferred]
+  constants.kChamsBodyParts = {"Head","UpperTorso","LowerTorso","Torso","HumanoidRootPart","Left Arm","Right Arm","Left Leg","Right Leg","LeftHand","RightHand"} --[override]
+  constants.kChamsGlowSizeOffset = 1 --[inferred]
   constants.kChamsGlowTransparencyDefault = 0.55 --[fallback]
-  constants.kChamsGradientBottom = 0 --[inferred]
-  constants.kChamsGradientTop = 0 --[inferred]
-  constants.kChamsHeadCFrame = 0 --[inferred]
-  constants.kChamsInnerSizeOffset = 0 --[inferred]
-  constants.kChamsOutlineSizeOffset = 0 --[inferred]
-  constants.kCipherMagic = "LILAC1:" --[inferred]
-  constants.kCombatFovCacheTtl = 0.033 --[fallback]
+  constants.kChamsGradientBottom = 1 --[inferred]
+  constants.kChamsGradientTop = 1 --[inferred]
+  constants.kChamsHeadCFrame = 1 --[inferred]
+  constants.kChamsInnerSizeOffset = 1 --[inferred]
+  constants.kChamsOutlineSizeOffset = 1 --[inferred]
+  constants.kCipherMagic = "LILAC1:" --[override]
+  constants.kCombatFovCacheTtl = 0.05 --[override]
   constants.kConfigButtonWidth = 8 --[inferred]
   constants.kConfigCardGap = 0.25 --[inferred]
   constants.kConfigControlBorderColor = Color3.fromRGB(255, 255, 255) --[inferred]
@@ -893,92 +903,92 @@ lilac.modules["core/constants"] = function()
   constants.kConfigControlHeight = 5 --[inferred]
   constants.kConfigControlTextColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kConfigDefaultRowName = "lilac" --[inferred]
-  constants.kConfigExtensions = {"lilac","json","cfg"} --[inferred]
-  constants.kConfigHoldSeconds = 0 --[inferred]
+  constants.kConfigExtensions = {"lilac","json","cfg"} --[override]
+  constants.kConfigHoldSeconds = 1 --[inferred]
   constants.kConfigIconButtonWidth = 8 --[inferred]
   constants.kConfigIconSize = 8 --[inferred]
   constants.kConfigInlineBorderColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kConfigInlineColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kConfigMigratedExt = ".cfg" --[inferred]
+  constants.kConfigMigratedExt = ".cfg" --[override]
   constants.kConfigPad = 8 --[inferred]
   constants.kConfigPlaceholderColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kConfigRowAnimSeconds = 0 --[inferred]
+  constants.kConfigRowAnimSeconds = 1 --[inferred]
   constants.kConfigRowGap = 0.25 --[inferred]
   constants.kConfigRowHeight = 5 --[inferred]
   constants.kConfigSelectedColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kConfigTagWidth = 8 --[inferred]
-  constants.kCosmeticCardAspect = 0 --[inferred]
+  constants.kCosmeticCardAspect = 1 --[inferred]
   constants.kCosmeticCardColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCosmeticCardCols = 0 --[inferred]
+  constants.kCosmeticCardCols = 1 --[inferred]
   constants.kCosmeticCardHoverColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCosmeticCardLabelHeight = 5 --[inferred]
   constants.kCosmeticCardNameSize = 8 --[inferred]
   constants.kCosmeticCardPad = 8 --[inferred]
   constants.kCosmeticCardRaritySize = 8 --[inferred]
-  constants.kCosmeticCardTextBlock = 0 --[inferred]
+  constants.kCosmeticCardTextBlock = 1 --[inferred]
   constants.kCosmeticCardTextSize = 8 --[inferred]
-  constants.kCosmeticCardTint = 0 --[inferred]
-  constants.kCosmeticCategories = 0 --[inferred]
-  constants.kCosmeticCategoryLabels = {} --[inferred]
+  constants.kCosmeticCardTint = 1 --[inferred]
+  constants.kCosmeticCategories = {"Skin","Wrap","Charm","Finisher"} --[override]
+  constants.kCosmeticCategoryLabels = {} --[override]
   constants.kCosmeticControlHoverColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCosmeticFallbackIcon = 0 --[inferred]
+  constants.kCosmeticFallbackIcon = {} --[override]
   constants.kCosmeticGridBoxHeight = 5 --[inferred]
   constants.kCosmeticGridGap = 0.25 --[inferred]
   constants.kCosmeticGridInset = 8 --[inferred]
   constants.kCosmeticHeaderHeight = 5 --[inferred]
   constants.kCosmeticIconHoverColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCosmeticIconIdleColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCosmeticNoneIcon = 0 --[inferred]
-  constants.kCosmeticPreviewAmbient = 0 --[inferred]
-  constants.kCosmeticPreviewAspect = 0 --[inferred]
-  constants.kCosmeticPreviewCharmSettle = 0 --[inferred]
+  constants.kCosmeticNoneIcon = {} --[override]
+  constants.kCosmeticPreviewAmbient = 1 --[inferred]
+  constants.kCosmeticPreviewAspect = 1 --[inferred]
+  constants.kCosmeticPreviewCharmSettle = 1 --[inferred]
   constants.kCosmeticPreviewDragSpeed = 50 --[inferred]
-  constants.kCosmeticPreviewFillX = 0 --[inferred]
-  constants.kCosmeticPreviewFillY = 0 --[inferred]
-  constants.kCosmeticPreviewFov = 0 --[inferred]
+  constants.kCosmeticPreviewFillX = 1 --[inferred]
+  constants.kCosmeticPreviewFillY = 1 --[inferred]
+  constants.kCosmeticPreviewFov = 1 --[inferred]
   constants.kCosmeticPreviewLightColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCosmeticPreviewLightDirection = 0 --[inferred]
+  constants.kCosmeticPreviewLightDirection = 1 --[inferred]
   constants.kCosmeticPreviewMinRadius = 5 --[inferred]
-  constants.kCosmeticPreviewPitch = 0 --[inferred]
+  constants.kCosmeticPreviewPitch = 1 --[inferred]
   constants.kCosmeticPreviewPitchLimit = 8 --[inferred]
-  constants.kCosmeticPreviewResetIcon = 0 --[inferred]
-  constants.kCosmeticPreviewYaw = 0 --[inferred]
-  constants.kCosmeticRankedQueries = {} --[inferred]
+  constants.kCosmeticPreviewResetIcon = 1 --[inferred]
+  constants.kCosmeticPreviewYaw = 1 --[inferred]
+  constants.kCosmeticRankedQueries = {} --[override]
   constants.kCosmeticRarityColors = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kCosmeticRarityDarkCutoff = 0 --[inferred]
-  constants.kCosmeticRarityDarkLift = 0 --[inferred]
-  constants.kCosmeticRarityLift = 0 --[inferred]
+  constants.kCosmeticRarityDarkCutoff = 1 --[inferred]
+  constants.kCosmeticRarityDarkLift = 1 --[inferred]
+  constants.kCosmeticRarityLift = 1 --[inferred]
   constants.kCosmeticScrollBarThickness = 8 --[inferred]
-  constants.kCosmeticSearchDebounce = 0 --[inferred]
+  constants.kCosmeticSearchDebounce = 1 --[inferred]
   constants.kCosmeticSearchWidth = 8 --[inferred]
-  constants.kCosmeticShuffleIcon = 0 --[inferred]
+  constants.kCosmeticShuffleIcon = {} --[override]
   constants.kCosmeticSpecialIconSize = 8 --[inferred]
   constants.kCosmeticStageHeight = 5 --[inferred]
-  constants.kCosmeticStageTint = 0 --[inferred]
+  constants.kCosmeticStageTint = 1 --[inferred]
   constants.kCosmeticTabGap = 0.25 --[inferred]
   constants.kCosmeticTabLineColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kCosmeticTabShadowTransparency = 0.5 --[inferred]
   constants.kCosmeticTopRowGap = 0.25 --[inferred]
   constants.kCosmeticTopRowHeight = 5 --[inferred]
-  constants.kCosmeticTypeIcons = {} --[inferred]
-  constants.kCosmeticViewTypes = {} --[inferred]
+  constants.kCosmeticTypeIcons = {} --[override]
+  constants.kCosmeticViewTypes = {} --[override]
   constants.kCosmeticWeaponButtonScale = 0.5 --[inferred]
-  constants.kCosmeticWeaponCols = 0 --[inferred]
-  constants.kCosmeticWeaponRows = 0 --[inferred]
-  constants.kCosmeticsConfigKey = "cosmetics" --[inferred]
-  constants.kCosmeticsLegacyPath = "lilac/cosmetics" --[inferred]
-  constants.kCosmeticsSourceLegacy = 0 --[inferred]
-  constants.kCosmeticsSourceMain = 0 --[inferred]
-  constants.kCustomCosmeticTypes = {} --[inferred]
-  constants.kCustomRarities = 0 --[inferred]
-  constants.kDebug = 0 --[inferred]
-  constants.kDefaultAnimation = 0 --[inferred]
-  constants.kDefaultAnimationOverride = true --[fallback]
+  constants.kCosmeticWeaponCols = 1 --[inferred]
+  constants.kCosmeticWeaponRows = 1 --[inferred]
+  constants.kCosmeticsConfigKey = "cosmetics" --[override]
+  constants.kCosmeticsLegacyPath = "lilac/cosmetics" --[override]
+  constants.kCosmeticsSourceLegacy = "legacy" --[override]
+  constants.kCosmeticsSourceMain = "main" --[override]
+  constants.kCustomCosmeticTypes = {} --[override]
+  constants.kCustomRarities = {} --[override]
+  constants.kDebug = 1 --[inferred]
+  constants.kDefaultAnimation = 1 --[inferred]
+  constants.kDefaultAnimationOverride = {} --[override]
   constants.kDefaultAnimationSpeed = 1 --[fallback]
   constants.kDefaultAspectHeight = 9 --[fallback]
   constants.kDefaultAspectWidth = 16 --[fallback]
   constants.kDefaultAtmosphereColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kDefaultAtmosphereDecay = 0 --[inferred]
+  constants.kDefaultAtmosphereDecay = Color3.fromRGB(110, 110, 110) --[override]
   constants.kDefaultAtmosphereDensity = 0.3 --[fallback]
   constants.kDefaultAtmosphereGlare = 0 --[fallback]
   constants.kDefaultAtmosphereHaze = 0 --[fallback]
@@ -992,34 +1002,34 @@ lilac.modules["core/constants"] = function()
   constants.kDefaultColorCorrectionContrast = 0 --[fallback]
   constants.kDefaultColorCorrectionSaturation = 0 --[fallback]
   constants.kDefaultColorCorrectionTint = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kDefaultConfigFolder = "lilac/configs" --[inferred]
+  constants.kDefaultConfigFolder = "lilac/configs" --[override]
   constants.kDefaultDofFarIntensity = 75 --[fallback]
   constants.kDefaultDofFocusDistance = 50 --[fallback]
   constants.kDefaultDofInFocusRadius = 10 --[fallback]
   constants.kDefaultDofNearIntensity = 0 --[fallback]
-  constants.kDefaultFlickCurve = 0 --[inferred]
+  constants.kDefaultFlickCurve = {} --[override]
   constants.kDefaultFlySpeed = 60 --[fallback]
-  constants.kDefaultGrenadeFuseExplodeOn = 0 --[inferred]
+  constants.kDefaultGrenadeFuseExplodeOn = 1 --[inferred]
   constants.kDefaultHitNotificationDuration = 3 --[fallback]
-  constants.kDefaultHitNotificationInfo = 0 --[inferred]
-  constants.kDefaultHitNotificationPosition = 0 --[inferred]
+  constants.kDefaultHitNotificationInfo = 1 --[inferred]
+  constants.kDefaultHitNotificationPosition = 1 --[inferred]
   constants.kDefaultHitNumberColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kDefaultHitNumberCritColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kDefaultHitNumberMode = 0 --[inferred]
+  constants.kDefaultHitNumberMode = "Stack" --[override]
   constants.kDefaultHitNumberOpacity = 0.5 --[inferred]
   constants.kDefaultHitNumberScale = 0.5 --[inferred]
   constants.kDefaultHitNumberSpeed = 50 --[inferred]
-  constants.kDefaultHitNumberStyle = 0 --[inferred]
-  constants.kDefaultHitSoundBody = 0 --[inferred]
+  constants.kDefaultHitNumberStyle = 1 --[inferred]
+  constants.kDefaultHitSoundBody = "None" --[override]
   constants.kDefaultHitSoundBodyPitch = 1 --[fallback]
   constants.kDefaultHitSoundBodyVolume = 100 --[fallback]
-  constants.kDefaultHitSoundHead = 0 --[inferred]
+  constants.kDefaultHitSoundHead = "None" --[override]
   constants.kDefaultHitSoundHeadPitch = 1 --[fallback]
   constants.kDefaultHitSoundHeadVolume = 100 --[fallback]
   constants.kDefaultLegitReloadBackDelay = 50 --[fallback]
   constants.kDefaultLegitReloadRandomness = 20 --[fallback]
   constants.kDefaultLegitReloadSwitchDelay = 50 --[fallback]
-  constants.kDefaultLightingAmbient = 0 --[inferred]
+  constants.kDefaultLightingAmbient = Color3.fromRGB(0, 0, 0) --[override]
   constants.kDefaultLightingBrightness = 2 --[fallback]
   constants.kDefaultLightingClockTime = 14 --[fallback]
   constants.kDefaultLightingColorShiftBottom = Color3.fromRGB(255, 255, 255) --[inferred]
@@ -1029,20 +1039,20 @@ lilac.modules["core/constants"] = function()
   constants.kDefaultLightingFogColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kDefaultLightingFogEnd = 10000 --[fallback]
   constants.kDefaultLightingFogStart = 0 --[fallback]
-  constants.kDefaultLightingOutdoorAmbient = 0 --[inferred]
+  constants.kDefaultLightingOutdoorAmbient = Color3.fromRGB(128, 128, 128) --[override]
   constants.kDefaultLightingShadowSoftness = 1.5 --[fallback]
-  constants.kDefaultLightingShadows = 0 --[inferred]
+  constants.kDefaultLightingShadows = 1 --[inferred]
   constants.kDefaultLightingSpecularScale = 1 --[fallback]
   constants.kDefaultMeleeRange = 10 --[fallback]
   constants.kDefaultMeleeSpeedIncrease = 100 --[fallback]
   constants.kDefaultMotionBlurIntensity = 25 --[fallback]
   constants.kDefaultMotionBlurSensitivity = 50 --[fallback]
   constants.kDefaultNoRecoilPercentage = 100 --[fallback]
-  constants.kDefaultPullCurve = 0 --[inferred]
+  constants.kDefaultPullCurve = {} --[override]
   constants.kDefaultScytheCooldownReduction = 100 --[fallback]
   constants.kDefaultShootSpeedIncrease = 0 --[fallback]
-  constants.kDefaultSkyboxCustomId = "" --[fallback]
-  constants.kDefaultSkyboxPreset = "Default" --[inferred]
+  constants.kDefaultSkyboxCustomId = "" --[override]
+  constants.kDefaultSkyboxPreset = "Default" --[override]
   constants.kDefaultSlideBoostMultiplier = 100 --[fallback]
   constants.kDefaultSunRaysIntensity = 25 --[fallback]
   constants.kDefaultSunRaysSpread = 100 --[fallback]
@@ -1050,153 +1060,153 @@ lilac.modules["core/constants"] = function()
   constants.kDefaultWeatherIntensity = 0.5 --[inferred]
   constants.kDefaultWeatherSpeed = 50 --[inferred]
   constants.kDefaultWeatherStarRate = 0.05 --[inferred]
-  constants.kDefaultWeatherType = 0 --[inferred]
+  constants.kDefaultWeatherType = "None" --[override]
   constants.kDefaultWeatherVolume = 1 --[inferred]
-  constants.kDeviceMap = {} --[inferred]
-  constants.kDropName = "Drop" --[inferred]
+  constants.kDeviceMap = {PC = "PC", Phone = "Phone", Tablet = "Tablet", Console = "Console"} --[override]
+  constants.kDropName = "Drop" --[override]
   constants.kEmoteCancelDistance = 5 --[inferred]
   constants.kEmoteEquipCooldown = 0.25 --[inferred]
-  constants.kEmoteMaxSlots = {} --[inferred]
+  constants.kEmoteMaxSlots = 8 --[override]
   constants.kEmoteSlotKey = "lilac" --[inferred]
-  constants.kEspAmmoCacheTtl = 0.2 --[fallback]
+  constants.kEspAmmoCacheTtl = 0.25 --[override]
   constants.kEspBoxHalfHeight = 5 --[inferred]
   constants.kEspBoxHalfHeightLarge = 2.5 --[fallback]
   constants.kEspBoxHalfHeightLargeFallback = 6.5 --[fallback]
-  constants.kEspBoxSizingDefault = 0 --[inferred]
+  constants.kEspBoxSizingDefault = "Small" --[override]
   constants.kEspBoxSizingItems = {} --[inferred]
   constants.kEspBreathFillDepth = 5 --[inferred]
   constants.kEspBreathGlowDepth = 5 --[inferred]
-  constants.kEspCornerLayout = 0 --[inferred]
-  constants.kEspGlowAssetId = "rbxassetid://0" --[inferred]
+  constants.kEspCornerLayout = {} --[override]
+  constants.kEspGlowAssetId = "rbxassetid://0" --[override]
   constants.kEspGlowMaxOpacity = 0.5 --[inferred]
   constants.kEspGlowPadding = 8 --[inferred]
   constants.kEspGlowSliceMax = 10 --[inferred]
   constants.kEspGlowSliceMin = 0.1 --[inferred]
-  constants.kEspGradientAngle = 0 --[inferred]
+  constants.kEspGradientAngle = 1 --[inferred]
   constants.kEspGradientBreathRate = 0.05 --[inferred]
   constants.kEspGradientFadeRate = 0.05 --[inferred]
   constants.kEspGradientSpinRate = 0.05 --[inferred]
-  constants.kEspGradientThreeStop = 0 --[inferred]
-  constants.kEspGradientTwoStop = 0 --[inferred]
-  constants.kEspGuiName = "lilac_esp" --[inferred]
+  constants.kEspGradientThreeStop = 1 --[inferred]
+  constants.kEspGradientTwoStop = 1 --[inferred]
+  constants.kEspGuiName = "lilac_esp" --[override]
   constants.kEspHealthSmoothDuration = 0.35 --[fallback]
-  constants.kEspRainbowSaturation = 0 --[inferred]
+  constants.kEspRainbowSaturation = 1 --[inferred]
   constants.kEspRainbowSteps = 8 --[inferred]
-  constants.kEspRankCacheTtl = 3 --[fallback]
+  constants.kEspRankCacheTtl = 1 --[override]
   constants.kEspRefreshRate = 0.05 --[inferred]
   constants.kEspSkeletonColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kEspSkeletonGlowCanvasStep = 0 --[inferred]
+  constants.kEspSkeletonGlowCanvasStep = 1 --[inferred]
   constants.kEspSkeletonGlowSize = 8 --[inferred]
   constants.kEspSkeletonGlowSizeMax = 10 --[inferred]
   constants.kEspSkeletonGlowSizeMin = 0.1 --[inferred]
   constants.kEspSkeletonGlowStrength = 0.5 --[inferred]
   constants.kEspSkeletonOpacity = 0.5 --[inferred]
-  constants.kEspSkeletonR15 = {"Head","UpperTorso","LowerTorso","LeftUpperArm","LeftLowerArm","LeftHand","RightUpperArm","RightLowerArm","RightHand","LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"} --[inferred]
-  constants.kEspSkeletonR6 = {"Head","Torso","Left Arm","Right Arm","Left Leg","Right Leg"} --[inferred]
+  constants.kEspSkeletonR15 = {joints = {{"Head",0.5},{"UpperTorso",0.5},{"LowerTorso",0.5},{"LeftUpperArm",0.5},{"LeftLowerArm",0.5},{"LeftHand",0},{"RightUpperArm",0.5},{"RightLowerArm",0.5},{"RightHand",0},{"LeftUpperLeg",0.5},{"LeftLowerLeg",0.5},{"LeftFoot",0},{"RightUpperLeg",0.5},{"RightLowerLeg",0.5},{"RightFoot",0}}, bones = {{1,2},{2,3},{2,4},{4,5},{5,6},{2,7},{7,8},{8,9},{3,10},{10,11},{11,12},{3,13},{13,14},{14,15}}} --[override]
+  constants.kEspSkeletonR6 = {joints = {{"Head",0.5},{"Torso",0.5},{"Left Arm",0.5},{"Right Arm",0.5},{"Left Leg",0.5},{"Right Leg",0.5}}, bones = {{1,2},{2,3},{2,4},{2,5},{2,6}}} --[override]
   constants.kEspSkeletonThickness = 8 --[inferred]
   constants.kEspSkeletonThicknessMax = 10 --[inferred]
-  constants.kEspTextAlignments = {"Left","Center","Right"} --[inferred]
-  constants.kEspValidBodyParts = {"Head","UpperTorso","LowerTorso","Torso","HumanoidRootPart","Left Arm","Right Arm","Left Leg","Right Leg","LeftHand","RightHand"} --[inferred]
-  constants.kEspWeaponCacheTtl = 0.5 --[fallback]
-  constants.kFfaArcadeModes = {} --[inferred]
-  constants.kFfaPlaceIds = 0 --[inferred]
-  constants.kFireHitboxTag = "FireHitbox" --[inferred]
-  constants.kFlickBind = 0 --[inferred]
+  constants.kEspTextAlignments = {"Left","Center","Right"} --[override]
+  constants.kEspValidBodyParts = {"Head","UpperTorso","LowerTorso","Torso","HumanoidRootPart","Left Arm","Right Arm","Left Leg","Right Leg","LeftHand","RightHand"} --[override]
+  constants.kEspWeaponCacheTtl = 0.5 --[override]
+  constants.kFfaArcadeModes = {} --[override]
+  constants.kFfaPlaceIds = {} --[override]
+  constants.kFireHitboxTag = "FireHitbox" --[override]
+  constants.kFlickBind = 1 --[inferred]
   constants.kFlickDefaultCooldown = 0.25 --[inferred]
   constants.kFlickDefaultDistanceCap = 10 --[inferred]
   constants.kFlickDefaultDuration = 0.25 --[inferred]
   constants.kFlickDefaultEdgeMargin = 8 --[inferred]
-  constants.kFlickDefaultFov = 0 --[inferred]
-  constants.kFlickDefaultPart = 0 --[inferred]
-  constants.kFlickDefaultRandomness = 0 --[inferred]
-  constants.kFlickDefaultSmoothing = 0 --[inferred]
+  constants.kFlickDefaultFov = 1 --[inferred]
+  constants.kFlickDefaultPart = "Head" --[override]
+  constants.kFlickDefaultRandomness = 1 --[inferred]
+  constants.kFlickDefaultSmoothing = 1 --[inferred]
   constants.kFlickDefaultSpeed = 50 --[inferred]
-  constants.kFlickFireSlack = 0 --[inferred]
+  constants.kFlickFireSlack = 1 --[inferred]
   constants.kFlickFireWait = 0.25 --[inferred]
-  constants.kFlickMotionRefAngle = 0 --[inferred]
+  constants.kFlickMotionRefAngle = 1 --[inferred]
   constants.kFlickPendingWindow = 0.25 --[inferred]
   constants.kFlickPitchLimit = 8 --[inferred]
-  constants.kFlickPostshotMinAcc = 0 --[inferred]
-  constants.kFlickPostshotMinJerk = 0 --[inferred]
-  constants.kFlickPostshotMinVel = 0 --[inferred]
-  constants.kFlickRepeatModes = {} --[inferred]
-  constants.kFlickShootBind = 0 --[inferred]
-  constants.kFlickSmoothingStretch = 0 --[inferred]
+  constants.kFlickPostshotMinAcc = 1 --[inferred]
+  constants.kFlickPostshotMinJerk = 1 --[inferred]
+  constants.kFlickPostshotMinVel = 1 --[inferred]
+  constants.kFlickRepeatModes = {} --[override]
+  constants.kFlickShootBind = 1 --[inferred]
+  constants.kFlickSmoothingStretch = 1 --[inferred]
   constants.kFovCircleDefaultSides = 96 --[fallback]
   constants.kFovCircleDefaultSpeed = 90 --[fallback]
   constants.kFovCircleDefaultThickness = 1 --[fallback]
   constants.kFovCircleDisplayOrder = 1000000 --[fallback]
-  constants.kGoogleSansBoldRbxId = "rbxassetid://11718631979" --[inferred]
-  constants.kGoogleSansRegularRbxId = "rbxassetid://11718627112" --[inferred]
+  constants.kGoogleSansBoldRbxId = "rbxassetid://11718631979" --[override]
+  constants.kGoogleSansRegularRbxId = "rbxassetid://11718627112" --[override]
   constants.kGrenadeFuseExplodeOptions = {} --[inferred]
-  constants.kHitNotificationInfoChoices = {} --[inferred]
-  constants.kHitNotificationPositions = 0 --[inferred]
-  constants.kHitNumberAbsorbed = 0 --[inferred]
-  constants.kHitNumberFortnite = 0 --[inferred]
-  constants.kHitNumberGameGuiName = "HUD" --[inferred]
-  constants.kHitNumberGuiName = "lilac_hitnumbers" --[inferred]
-  constants.kHitNumberMaxActive = 0 --[inferred]
-  constants.kHitNumberModes = {} --[inferred]
-  constants.kHitNumberPhantom = 0 --[inferred]
-  constants.kHitNumberStack = 0 --[inferred]
-  constants.kHitNumberStroke = 0 --[inferred]
-  constants.kHitNumberStyles = {} --[inferred]
-  constants.kHitSoundMap = {} --[inferred]
-  constants.kHitSoundNames = {} --[fallback]
-  constants.kIconFolder = "lilac/icons" --[inferred]
+  constants.kHitNotificationInfoChoices = {} --[override]
+  constants.kHitNotificationPositions = {} --[override]
+  constants.kHitNumberAbsorbed = 1 --[inferred]
+  constants.kHitNumberFortnite = 1 --[inferred]
+  constants.kHitNumberGameGuiName = "HUD" --[override]
+  constants.kHitNumberGuiName = "lilac_hitnumbers" --[override]
+  constants.kHitNumberMaxActive = 1 --[inferred]
+  constants.kHitNumberModes = {"Stack","Absorbed","Phantom","Fortnite"} --[override]
+  constants.kHitNumberPhantom = 1 --[inferred]
+  constants.kHitNumberStack = 1 --[inferred]
+  constants.kHitNumberStroke = Color3.fromRGB(255, 255, 255) --[inferred]
+  constants.kHitNumberStyles = {} --[override]
+  constants.kHitSoundMap = {} --[override]
+  constants.kHitSoundNames = {} --[override]
+  constants.kIconFolder = "lilac/icons" --[override]
   constants.kInfiniteDoubleJumpCount = 676767 --[fallback]
-  constants.kInstantFreezeFinishers = 0 --[inferred]
-  constants.kInterfaceSaveGap = 0.25 --[fallback]
+  constants.kInstantFreezeFinishers = false --[override]
+  constants.kInterfaceSaveGap = 0.25 --[override]
   constants.kInternalSizeMax = 3 --[fallback]
   constants.kInternalSizeStep = 0.25 --[fallback]
   constants.kInternalSizeTabTextMax = 16 --[fallback]
-  constants.kJumpPadName = "JumpPad" --[inferred]
-  constants.kJumpPadTag = "JumpPad" --[inferred]
-  constants.kKatanaBypassWeapons = {} --[inferred]
+  constants.kJumpPadName = "JumpPad" --[override]
+  constants.kJumpPadTag = "JumpPad" --[override]
+  constants.kKatanaBypassWeapons = {} --[override]
   constants.kKatanaClassDepth = 5 --[inferred]
   constants.kKatanaGuardMargin = 8 --[inferred]
   constants.kKatanaGuardRange = 5 --[inferred]
   constants.kKatanaOwnerDepth = 5 --[inferred]
-  constants.kKatanaWindowSlack = 0 --[inferred]
-  constants.kLegitControlKinds = 0 --[inferred]
+  constants.kKatanaWindowSlack = 1 --[inferred]
+  constants.kLegitControlKinds = {} --[override]
   constants.kLegitMultiFlags = {} --[fallback]
   constants.kLegitPerWeaponFlag = "lilac" --[inferred]
-  constants.kLegitPerWeaponPrefixes = 0 --[inferred]
+  constants.kLegitPerWeaponPrefixes = {} --[override]
   constants.kLegitReloadMaxDelay = 500 --[fallback]
-  constants.kLegitWeaponAll = 0 --[inferred]
+  constants.kLegitWeaponAll = "All Weapons" --[override]
   constants.kLegitWeaponCurveEnabledSuffix = "lilac" --[inferred]
-  constants.kLegitWeaponFallback = 0 --[inferred]
+  constants.kLegitWeaponFallback = {"Sniper","Revolver","Bow"} --[override]
   constants.kLegitWeaponPollInterval = 0.3 --[fallback]
   constants.kLegitWeaponSelectFlag = "lilac" --[inferred]
-  constants.kLightingProperties = {} --[inferred]
-  constants.kManipulationCacheAge = 0 --[inferred]
-  constants.kManipulationEdges = 0 --[inferred]
+  constants.kLightingProperties = {} --[override]
+  constants.kManipulationCacheAge = 1 --[inferred]
+  constants.kManipulationEdges = {} --[override]
   constants.kManipulationMargin = 8 --[inferred]
-  constants.kManipulationMinimum = 0 --[inferred]
+  constants.kManipulationMinimum = 1 --[inferred]
   constants.kManipulationMotionLimit = 8 --[inferred]
   constants.kManipulationPrepareBudget = 8 --[inferred]
   constants.kManipulationRadius = 5 --[inferred]
   constants.kManipulationRayBudget = 8 --[inferred]
   constants.kManipulationRefresh = 0.05 --[inferred]
-  constants.kManipulationSamples = 0 --[inferred]
+  constants.kManipulationSamples = 1 --[inferred]
   constants.kMeleeRangeMax = 20 --[fallback]
   constants.kMeleeRangeMin = 5 --[fallback]
   constants.kMeleeSwingPitch = -1.5707963267948966 --[fallback]
-  constants.kMeleeWeapons = {} --[inferred]
+  constants.kMeleeWeapons = {} --[override]
   constants.kMobileBtnExtraRightPad = 8 --[fallback]
   constants.kMobileBtnPadX = 10 --[fallback]
   constants.kMobileBtnPressScale = 0.94 --[fallback]
   constants.kMobileDefaultBtnSize = 50 --[fallback]
   constants.kMobileDefaultBtnTransparency = 100 --[fallback]
-  constants.kModDetectorActionChoices = {} --[inferred]
-  constants.kModDetectorDefaultActions = 0 --[inferred]
-  constants.kMuzzleFallbackCf = 0 --[inferred]
-  constants.kMuzzleFallbackOffset = 0 --[inferred]
-  constants.kName = "lilac" --[inferred]
-  constants.kNameLabelNames = {} --[inferred]
+  constants.kModDetectorActionChoices = {} --[override]
+  constants.kModDetectorDefaultActions = {} --[override]
+  constants.kMuzzleFallbackCf = 1 --[inferred]
+  constants.kMuzzleFallbackOffset = 1 --[inferred]
+  constants.kName = "lilac" --[override]
+  constants.kNameLabelNames = {} --[override]
   constants.kNameLabelNamesSet = {} --[inferred]
-  constants.kNoneCosmeticName = "lilac" --[inferred]
-  constants.kNpcCacheTtl = 0.25 --[fallback]
+  constants.kNoneCosmeticName = "None" --[override]
+  constants.kNpcCacheTtl = 0.5 --[override]
   constants.kOcclusionChamsFilterTtl = 0.75 --[fallback]
   constants.kOcclusionChamsGlowColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kOcclusionChamsGlowIntensity = 5 --[fallback]
@@ -1208,72 +1218,72 @@ lilac.modules["core/constants"] = function()
   constants.kOcclusionChamsTickRate = 30 --[fallback]
   constants.kOcclusionChamsTransparency = 0.35 --[fallback]
   constants.kOcclusionChamsVisibleColor = Color3.fromRGB(255, 255, 255) --[inferred]
-  constants.kPlayerStatusOptions = {} --[inferred]
-  constants.kPluginDataDirectory = "lilac/plugins/data" --[inferred]
-  constants.kPluginDirectory = "lilac/plugins" --[inferred]
-  constants.kPortalTag = "Portal" --[inferred]
+  constants.kPlayerStatusOptions = {} --[override]
+  constants.kPluginDataDirectory = "lilac/plugins/data" --[override]
+  constants.kPluginDirectory = "lilac/plugins" --[override]
+  constants.kPortalTag = "Portal" --[override]
   constants.kProjectileDefaultFov = 350 --[fallback]
   constants.kProjectileDefaultLeadColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kProjectileDefaultLeadLineColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kProjectileDefaultLeadRadius = 6 --[fallback]
   constants.kProjectileDefaultLeadThickness = 1.5 --[fallback]
-  constants.kProjectileEps = 0 --[inferred]
+  constants.kProjectileEps = 1 --[inferred]
   constants.kProjectileTrajectoryRefresh = (1 / 30) --[fallback]
   constants.kProjectileTrajectorySteps = 8 --[inferred]
-  constants.kProjectileWeapons = {} --[fallback]
-  constants.kRageChaseDefault = 0 --[inferred]
-  constants.kRageHealthLeadDefault = 0 --[inferred]
-  constants.kRageOnEmptyDefault = 0 --[inferred]
-  constants.kRageOnEmptyModes = {} --[inferred]
-  constants.kRagePositioningDefault = 0 --[inferred]
-  constants.kRagePositioningModes = {} --[inferred]
-  constants.kRageRenderzookDefault = 0 --[inferred]
-  constants.kRageTargetModeDefault = 0 --[inferred]
-  constants.kRageTargetModes = {} --[inferred]
+  constants.kProjectileWeapons = {} --[override]
+  constants.kRageChaseDefault = false --[override]
+  constants.kRageHealthLeadDefault = false --[override]
+  constants.kRageOnEmptyDefault = "Reload" --[override]
+  constants.kRageOnEmptyModes = {"Reload","Switch","Nothing"} --[override]
+  constants.kRagePositioningDefault = "None" --[override]
+  constants.kRagePositioningModes = {} --[override]
+  constants.kRageRenderzookDefault = false --[override]
+  constants.kRageTargetModeDefault = "Closest" --[override]
+  constants.kRageTargetModes = {"Closest","Lowest Health","First"} --[override]
   constants.kRandomBodyPartCandidates = {} --[inferred]
-  constants.kRandomCosmeticName = "lilac" --[inferred]
-  constants.kRankEloMap = {} --[inferred]
-  constants.kRankItems = {} --[inferred]
-  constants.kRankOrderDesc = 0 --[inferred]
-  constants.kRankShortNames = {} --[inferred]
-  constants.kRankThresholds = 0 --[inferred]
-  constants.kRenderPreviewBoxPos = 0 --[inferred]
+  constants.kRandomCosmeticName = "Random" --[override]
+  constants.kRankEloMap = {} --[override]
+  constants.kRankItems = {} --[override]
+  constants.kRankOrderDesc = 1 --[inferred]
+  constants.kRankShortNames = {} --[override]
+  constants.kRankThresholds = {} --[override]
+  constants.kRenderPreviewBoxPos = 1 --[inferred]
   constants.kRenderPreviewBoxSize = 8 --[inferred]
-  constants.kRenderPreviewCameraCenter = 0 --[inferred]
+  constants.kRenderPreviewCameraCenter = 1 --[inferred]
   constants.kRenderPreviewCameraDist = 17.5 --[fallback]
   constants.kRenderPreviewCameraFov = 30 --[fallback]
-  constants.kRenderPreviewDummySpecs = {} --[inferred]
+  constants.kRenderPreviewDummySpecs = {} --[override]
   constants.kRenderPreviewHealthCycleSpeed = 1.4 --[fallback]
   constants.kRenderPreviewHealthMax = 150 --[fallback]
   constants.kRenderPreviewHealthMin = 12 --[fallback]
   constants.kRenderPreviewNeutralColor = Color3.fromRGB(255, 255, 255) --[inferred]
   constants.kRenderPreviewWindowSize = 8 --[inferred]
-  constants.kRowImageShade = 0 --[inferred]
+  constants.kRowImageShade = 1 --[inferred]
   constants.kRowImageTransparency = 0.5 --[inferred]
   constants.kRowSwatchGap = 0.25 --[inferred]
   constants.kRowSwatchMargin = 8 --[inferred]
   constants.kRowSwatchMinSize = 8 --[inferred]
   constants.kRowSwatchSize = 8 --[inferred]
   constants.kRowSwatchTextGap = 0.25 --[inferred]
-  constants.kScreenNames = {} --[inferred]
-  constants.kSeasonItems = {} --[inferred]
-  constants.kSeasonNameToNum = 0 --[inferred]
-  constants.kSeasonNamesFallback = 0 --[inferred]
+  constants.kScreenNames = {} --[override]
+  constants.kSeasonItems = {} --[override]
+  constants.kSeasonNameToNum = {} --[override]
+  constants.kSeasonNamesFallback = {} --[override]
   constants.kShootingRangeDummiesTtl = 0.5 --[fallback]
   constants.kShootingRangeEntitiesFolder = "lilac" --[inferred]
   constants.kShootingRangeRetryTtl = 0.05 --[fallback]
   constants.kShootingRangeStateTtl = 0.25 --[fallback]
   constants.kShootingRangeStickyTtl = 1 --[fallback]
-  constants.kSilentItemDenylist = 0 --[inferred]
-  constants.kSilentLookUp = 0 --[inferred]
-  constants.kSilentShotKey0 = 0 --[inferred]
-  constants.kSilentShotKey1 = 0 --[inferred]
-  constants.kSilentVerticalUp = 0 --[inferred]
-  constants.kSkyboxFaceProperties = {} --[inferred]
-  constants.kSkyboxPresetNames = {} --[inferred]
-  constants.kSkyboxPresets = {} --[inferred]
-  constants.kSkyboxProperties = {} --[inferred]
-  constants.kSmokeName = "Smoke" --[inferred]
+  constants.kSilentItemDenylist = {} --[override]
+  constants.kSilentLookUp = 1 --[inferred]
+  constants.kSilentShotKey0 = 1 --[inferred]
+  constants.kSilentShotKey1 = 1 --[inferred]
+  constants.kSilentVerticalUp = 1 --[inferred]
+  constants.kSkyboxFaceProperties = {} --[override]
+  constants.kSkyboxPresetNames = {} --[override]
+  constants.kSkyboxPresets = {} --[override]
+  constants.kSkyboxProperties = {} --[override]
+  constants.kSmokeName = "Smoke" --[override]
   constants.kSpinningLogoArtFolder = "lilac" --[inferred]
   constants.kSpinningLogoCardHeight = 6 --[fallback]
   constants.kSpinningLogoCardWidth = 9 --[fallback]
@@ -1281,7 +1291,7 @@ lilac.modules["core/constants"] = function()
   constants.kSpinningLogoDistance = 8 --[fallback]
   constants.kSpinningLogoFadeSpeed = 3 --[fallback]
   constants.kSpinningLogoFov = 70 --[fallback]
-  constants.kSpinningLogoGuiName = "lilac_spinninglogo" --[inferred]
+  constants.kSpinningLogoGuiName = "lilac_spinninglogo" --[override]
   constants.kSpinningLogoMinDepth = 0.5 --[fallback]
   constants.kSpinningLogoSize = 250 --[fallback]
   constants.kSpinningLogoSizeMax = 480 --[fallback]
@@ -1290,74 +1300,74 @@ lilac.modules["core/constants"] = function()
   constants.kSpinningLogoStrips = 32 --[fallback]
   constants.kSpinningLogoStudScale = 50 --[fallback]
   constants.kSpinningLogoTransparency = 0 --[fallback]
-  constants.kSpoofNameLayouts = {} --[inferred]
+  constants.kSpoofNameLayouts = {} --[override]
   constants.kSpooferGuiScanInterval = 2 --[fallback]
   constants.kSpooferSliceBudget = 8 --[inferred]
-  constants.kTabCloseTime = 0.16 --[fallback]
-  constants.kTabOpenDelay = 0.1 --[fallback]
-  constants.kTabOpenTime = 0.3 --[fallback]
-  constants.kTabTextOutTime = 0.2 --[fallback]
-  constants.kTerrainTextureProperties = {} --[inferred]
-  constants.kTextObjectNames = {} --[inferred]
-  constants.kTightropeTag = "Tightrope" --[inferred]
-  constants.kTooltipDelay = 0.25 --[inferred]
+  constants.kTabCloseTime = 0.16 --[override]
+  constants.kTabOpenDelay = 0.1 --[override]
+  constants.kTabOpenTime = 0.3 --[override]
+  constants.kTabTextOutTime = 0.2 --[override]
+  constants.kTerrainTextureProperties = {} --[override]
+  constants.kTextObjectNames = {} --[override]
+  constants.kTightropeTag = "Tightrope" --[override]
+  constants.kTooltipDelay = 0.4 --[override]
   constants.kTooltipFlipGap = 0.25 --[inferred]
   constants.kTooltipFollow = 1 --[inferred]
   constants.kTooltipLinger = 0.25 --[inferred]
   constants.kTooltipMaxWidth = 8 --[inferred]
   constants.kTooltipOffsetX = 1 --[inferred]
-  constants.kTooltipOffsetY = 0 --[inferred]
+  constants.kTooltipOffsetY = 1 --[inferred]
   constants.kTooltipZIndex = 8 --[inferred]
   constants.kTracerBeamPoolCap = 64 --[fallback]
   constants.kTracerLinePoolCap = 64 --[fallback]
   constants.kTracerSoundPoolSize = 6 --[fallback]
   constants.kTrajectorySteps = 8 --[inferred]
-  constants.kTripmineName = "Tripmine" --[inferred]
-  constants.kTripmineTag = "Tripmine" --[inferred]
-  constants.kUiBuildWaitFrames = 1800 --[fallback]
-  constants.kUiBuildYieldEvery = 48 --[fallback]
-  constants.kUiConfigPath = "lilac/ui.json" --[inferred]
-  constants.kUiCurvePresetOrder = 0 --[inferred]
-  constants.kUiCurvePresets = {} --[inferred]
-  constants.kUiKeys = {} --[inferred]
-  constants.kUiThemePresets = {["Lilac"] = {accent = Color3.fromRGB(176, 132, 255), accent2 = Color3.fromRGB(140, 90, 230), background = Color3.fromRGB(26), container = Color3.fromRGB(22), border = Color3.fromRGB(19), outer_border = Color3.fromRGB(40), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(176, 132, 255), [2] = Color3.fromRGB(140, 90, 230), [3] = Color3.fromRGB(140, 90, 230)}, ["Catppuccin"] = {accent = Color3.fromRGB(137, 180, 250), accent2 = Color3.fromRGB(166, 227, 161), background = Color3.fromRGB(30), container = Color3.fromRGB(26), border = Color3.fromRGB(23), outer_border = Color3.fromRGB(44), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(137, 180, 250), [2] = Color3.fromRGB(166, 227, 161), [3] = Color3.fromRGB(166, 227, 161)}, ["Midnight"] = {accent = Color3.fromRGB(120, 170, 255), accent2 = Color3.fromRGB(80, 120, 220), background = Color3.fromRGB(18), container = Color3.fromRGB(14), border = Color3.fromRGB(11), outer_border = Color3.fromRGB(32), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(120, 170, 255), [2] = Color3.fromRGB(80, 120, 220), [3] = Color3.fromRGB(80, 120, 220)}, ["Rainbow"] = {accent = Color3.fromRGB(255, 100, 100), accent2 = Color3.fromRGB(100, 200, 255), background = Color3.fromRGB(26), container = Color3.fromRGB(22), border = Color3.fromRGB(19), outer_border = Color3.fromRGB(40), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(255, 100, 100), [2] = Color3.fromRGB(100, 200, 255), [3] = Color3.fromRGB(100, 200, 255)}} --[inferred]
-  constants.kUtilityDefinitions = {} --[inferred]
-  constants.kUtilityExactItems = {} --[inferred]
-  constants.kUtilityGunfireAndFxPrefixes = 0 --[inferred]
-  constants.kUtilityWeapons = {} --[inferred]
+  constants.kTripmineName = "Tripmine" --[override]
+  constants.kTripmineTag = "Tripmine" --[override]
+  constants.kUiBuildWaitFrames = 1800 --[override]
+  constants.kUiBuildYieldEvery = 48 --[override]
+  constants.kUiConfigPath = "lilac/ui.json" --[override]
+  constants.kUiCurvePresetOrder = {} --[override]
+  constants.kUiCurvePresets = {} --[override]
+  constants.kUiKeys = {} --[override]
+  constants.kUiThemePresets = {["Lilac"] = {accent = Color3.fromRGB(176, 132, 255), accent2 = Color3.fromRGB(140, 90, 230), background = Color3.fromRGB(26), container = Color3.fromRGB(22), border = Color3.fromRGB(19), outer_border = Color3.fromRGB(40), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(176, 132, 255), [2] = Color3.fromRGB(140, 90, 230), [3] = Color3.fromRGB(140, 90, 230)}, ["Catppuccin"] = {accent = Color3.fromRGB(137, 180, 250), accent2 = Color3.fromRGB(166, 227, 161), background = Color3.fromRGB(30), container = Color3.fromRGB(26), border = Color3.fromRGB(23), outer_border = Color3.fromRGB(44), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(137, 180, 250), [2] = Color3.fromRGB(166, 227, 161), [3] = Color3.fromRGB(166, 227, 161)}, ["Midnight"] = {accent = Color3.fromRGB(120, 170, 255), accent2 = Color3.fromRGB(80, 120, 220), background = Color3.fromRGB(18), container = Color3.fromRGB(14), border = Color3.fromRGB(11), outer_border = Color3.fromRGB(32), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(120, 170, 255), [2] = Color3.fromRGB(80, 120, 220), [3] = Color3.fromRGB(80, 120, 220)}, ["Rainbow"] = {accent = Color3.fromRGB(255, 100, 100), accent2 = Color3.fromRGB(100, 200, 255), background = Color3.fromRGB(26), container = Color3.fromRGB(22), border = Color3.fromRGB(19), outer_border = Color3.fromRGB(40), foreground = Color3.fromRGB(170, 170, 170), risk = Color3.fromRGB(229, 0, 0), [1] = Color3.fromRGB(255, 100, 100), [2] = Color3.fromRGB(100, 200, 255), [3] = Color3.fromRGB(100, 200, 255)}} --[override]
+  constants.kUtilityDefinitions = {} --[override]
+  constants.kUtilityExactItems = {} --[override]
+  constants.kUtilityGunfireAndFxPrefixes = 1 --[inferred]
+  constants.kUtilityWeapons = {} --[override]
   constants.kViewmodelHookRetryInterval = 1 --[fallback]
   constants.kViewmodelMaterialMap = {} --[inferred]
   constants.kViewmodelMaterials = {} --[inferred]
   constants.kViewmodelScanThrottle = 0.15 --[fallback]
-  constants.kViewmodelWireMaterialDefault = 0 --[inferred]
+  constants.kViewmodelWireMaterialDefault = "Ghost" --[override]
   constants.kViewmodelWireRetryInterval = 0.25 --[inferred]
   constants.kViewmodelWireWidthDefault = 0.0025 --[fallback]
-  constants.kVortexTag = "Vortex" --[inferred]
-  constants.kWarperName = "Warper" --[inferred]
+  constants.kVortexTag = "Vortex" --[override]
+  constants.kWarperName = "Warper" --[override]
   constants.kWaveBarHeight = 5 --[inferred]
-  constants.kWaveBars = 0 --[inferred]
-  constants.kWaveData = {} --[inferred]
+  constants.kWaveBars = 16 --[override]
+  constants.kWaveData = {} --[override]
   constants.kWaveRowWidth = 8 --[inferred]
   constants.kWeatherIntensityMax = 10 --[inferred]
   constants.kWeatherIntensityMin = 0.1 --[inferred]
   constants.kWeatherLightningMin = 0.1 --[inferred]
   constants.kWeatherLightningVar = 0.5 --[inferred]
-  constants.kWeatherRainBottom = 0 --[inferred]
-  constants.kWeatherRainLean = 0 --[inferred]
+  constants.kWeatherRainBottom = 1 --[inferred]
+  constants.kWeatherRainLean = 1 --[inferred]
   constants.kWeatherRainLeanMax = 10 --[inferred]
   constants.kWeatherRainMax = 10 --[inferred]
   constants.kWeatherRainRadius = 5 --[inferred]
-  constants.kWeatherRainTop = 0 --[inferred]
-  constants.kWeatherSounds = 0 --[inferred]
+  constants.kWeatherRainTop = 1 --[inferred]
+  constants.kWeatherSounds = {} --[override]
   constants.kWeatherSpectacleGap = 0.25 --[inferred]
-  constants.kWeatherSpectacleIdle = 0 --[inferred]
+  constants.kWeatherSpectacleIdle = 1 --[inferred]
   constants.kWeatherStarRateMax = 10 --[inferred]
   constants.kWeatherStarRateMin = 0.1 --[inferred]
-  constants.kWeatherTextures = 0 --[inferred]
-  constants.kWeatherThunderId = "rbxassetid://0" --[inferred]
-  constants.kWeatherTypes = {} --[inferred]
-  constants.kWorldTextureClasses = {} --[inferred]
-  constants.kWrapTag = "Wrap" --[inferred]
+  constants.kWeatherTextures = {} --[override]
+  constants.kWeatherThunderId = "rbxassetid://0" --[override]
+  constants.kWeatherTypes = {} --[override]
+  constants.kWorldTextureClasses = {} --[override]
+  constants.kWrapTag = "Wrap" --[override]
   return constants
 end
 
@@ -55520,6 +55530,288 @@ v.modules["core/ui/app"] = function()
     end
     local v23 = v14:tab({name = "Interface"})
     local v24 = v14:tab({name = "Configs"})
+    local vNb = v14:tab({name = "Nebula"})
+    do
+      local nbDefaults = { enabled = false, mode = "ue counter", hud = true, voidspeed = 3000, cycle = 50, flyspeed = 15000, boost = 100000, depth = 6 }
+      local function nbcfg(n)
+        local v = flags["nebula_" .. n]
+        if v == nil then
+          v = nbDefaults[n]
+        end
+        return v
+      end
+      local nbPlayers = gamemodules:getservice("Players")
+      local nbRun = gamemodules:getservice("RunService")
+      local nbState = { t0 = 0, boostAt = 0, fly = nil, stop = nil, stopIdx = -1, spawn = nil, list = {}, last = nil, started = false, mode = nil, voidState = 2, voidT = 0, lastRandTp = 0, hud = nil, lastClock = os.clock() }
+      local function nbapplymobilevis()
+        local showT = (flags["mobile_show_toggle_btn"] ~= false)
+        local showL = (flags["mobile_show_lock_btn"] ~= false)
+        pcall(function()
+          if ui.mobiletogglebtn then
+            ui.mobiletogglebtn.Visible = showT
+          end
+          if ui.mobiletoggleouter then
+            ui.mobiletoggleouter.Visible = showT
+          end
+          if ui.mobiletogglerec and ui.mobiletogglerec.outer then
+            ui.mobiletogglerec.outer.Visible = showT
+          end
+          if ui.mobilelockbtn then
+            ui.mobilelockbtn.Visible = showL
+          end
+          if ui.mobilelockouter then
+            ui.mobilelockouter.Visible = showL
+          end
+          if ui.mobilelockrec and ui.mobilelockrec.outer then
+            ui.mobilelockrec.outer.Visible = showL
+          end
+        end)
+      end
+      local function nbensurehud()
+        if nbState.hud and nbState.hud.Parent then
+          return nbState.hud
+        end
+        local ok, lbl = pcall(function()
+          local g = Instance.new("ScreenGui")
+          g.Name = "lilac_nebula_hud"
+          g.ResetOnSpawn = false
+          g.DisplayOrder = 90
+          local parent = nil
+          pcall(function()
+            if gethui then
+              parent = gethui()
+            end
+          end)
+          if not parent then
+            pcall(function()
+              parent = game:GetService("CoreGui")
+            end)
+          end
+          if not parent and nbPlayers and nbPlayers.LocalPlayer then
+            pcall(function()
+              parent = nbPlayers.LocalPlayer:FindFirstChild("PlayerGui")
+            end)
+          end
+          g.Parent = parent
+          local l = Instance.new("TextLabel")
+          l.AnchorPoint = Vector2.new(0.5, 0)
+          l.Position = UDim2.new(0.5, 0, 0, 60)
+          l.Size = UDim2.fromOffset(340, 24)
+          l.BackgroundTransparency = 0.5
+          l.BackgroundColor3 = Color3.new(0, 0, 0)
+          l.TextColor3 = Color3.new(1, 1, 1)
+          l.Font = Enum.Font.Code
+          l.TextSize = 14
+          l.Text = "Nebula: off"
+          l.Visible = false
+          l.Parent = g
+          return l
+        end)
+        if ok and lbl then
+          nbState.hud = lbl
+        end
+        return nbState.hud
+      end
+      local function nbroot()
+        local lp = nbPlayers and nbPlayers.LocalPlayer
+        local char = lp and lp.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        return root, hum
+      end
+      local function nbresolveStop(mode, spawn)
+        local depth = tonumber(nbcfg("depth")) or 6
+        local fallback = spawn - Vector3.new(0, depth, 0)
+        if mode ~= "Solix counter" then
+          return fallback
+        end
+        if nbState.spawn ~= spawn then
+          nbState.spawn = spawn
+          nbState.list = {}
+          pcall(function()
+            local params = RaycastParams.new()
+            params.FilterType = Enum.RaycastFilterType.Exclude
+            local lp = nbPlayers and nbPlayers.LocalPlayer
+            if lp and lp.Character then
+              params.FilterDescendantsInstances = { lp.Character }
+            end
+            for _ = 1, 60 do
+              if #nbState.list >= 16 then
+                break
+              end
+              local angle = math.random() * math.pi * 2
+              local dist = 4 + math.random() * 26
+              local origin = spawn + Vector3.new(math.cos(angle) * dist, 8, math.sin(angle) * dist)
+              local hit = workspace:Raycast(origin, Vector3.new(0, -30, 0), params)
+              if hit and hit.Normal and hit.Normal.Y > 0.7 then
+                nbState.list[#nbState.list + 1] = hit.Position - Vector3.new(0, depth, 0)
+              end
+            end
+          end)
+        end
+        local n = #nbState.list
+        if n == 0 then
+          return fallback
+        end
+        local idx = math.random(1, n)
+        if n > 1 and idx == nbState.last then
+          idx = idx % n + 1
+        end
+        nbState.last = idx
+        return nbState.list[idx]
+      end
+      local function nbstep()
+        local now = os.clock()
+        local dt = math.clamp(now - nbState.lastClock, 0, 0.1)
+        nbState.lastClock = now
+        local on = (nbcfg("enabled") == true)
+        local hud = nbensurehud()
+        if hud then
+          hud.Visible = on and (nbcfg("hud") ~= false)
+        end
+        if not on then
+          if nbState.started then
+            nbState.started = false
+            nbState.mode = nil
+            local root = nbroot()
+            if root then
+              pcall(function()
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+              end)
+            end
+          end
+          if hud then
+            hud.Text = "Nebula: off"
+          end
+          return
+        end
+        if flags["ragebot_enabled"] == true then
+          flags["ragebot_enabled"] = false
+          local cf = ui and ui.configflags
+          if cf and type(cf["ragebot_enabled"]) == "function" then
+            pcall(cf["ragebot_enabled"], false)
+          end
+        end
+        local root, hum = nbroot()
+        if not (root and hum) then
+          if hud then
+            hud.Text = "Nebula: no character"
+          end
+          return
+        end
+        local mode = nbcfg("mode") or "ue counter"
+        if nbState.started and nbState.mode and (mode ~= nbState.mode) then
+          if hud then
+            hud.Text = ("Nebula [%s]: reload to switch mode"):format(tostring(nbState.mode))
+          end
+          return
+        end
+        if not nbState.started then
+          nbState.started = true
+          nbState.mode = mode
+          nbState.t0 = now
+          nbState.boostAt = now
+          nbState.spawn = root.Position
+          nbState.fly = root.Position
+          nbState.stop = nil
+          nbState.stopIdx = -1
+        end
+        if mode == "Kicia counter" or mode == "Solix counter" then
+          local cycle = math.max(tonumber(nbcfg("cycle")) or 50, 5) / 1000
+          local flyWindow = cycle * 0.5
+          local t = now - nbState.t0
+          local flying = (t % cycle) < flyWindow
+          if now >= nbState.boostAt then
+            if flying then
+              nbState.fly = nbState.fly + Vector3.new(0, (tonumber(nbcfg("boost")) or 100000) * dt, 0)
+            end
+            nbState.boostAt = now + 0.6
+          end
+          if not flying then
+            local idx = math.floor(t / cycle)
+            if idx ~= nbState.stopIdx or not nbState.stop then
+              nbState.stopIdx = idx
+              nbState.stop = nbresolveStop(mode, nbState.spawn)
+            end
+            pcall(function()
+              root.CFrame = CFrame.new(nbState.stop) * CFrame.Angles(math.pi / 2, 0, 0)
+            end)
+          else
+            local zig = math.cos(t * 8) * 400 * dt
+            nbState.fly = nbState.fly + Vector3.new(zig, (tonumber(nbcfg("flyspeed")) or 15000) * dt, 0)
+            pcall(function()
+              root.CFrame = CFrame.new(nbState.fly) * CFrame.Angles(-math.pi / 2, 0, 0)
+            end)
+          end
+          pcall(function()
+            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+          end)
+          if hud then
+            hud.Text = ("Nebula [%s]: active"):format(tostring(mode))
+          end
+        else
+          pcall(function()
+            hum.PlatformStand = true
+            hum.WalkSpeed = 0
+          end)
+          if nbState.voidState == 1 then
+            if now - nbState.voidT >= 15 then
+              nbState.voidState, nbState.voidT = 2, now
+            end
+            pcall(function()
+              root.AssemblyLinearVelocity = Vector3.new(0, tonumber(nbcfg("voidspeed")) or 3000, 0)
+            end)
+            if now - nbState.lastRandTp >= 10 then
+              nbState.lastRandTp = now
+              pcall(function()
+                root.CFrame = CFrame.new(root.Position + Vector3.new(math.random(-2500, 2500), math.random(500, 1200), math.random(-2500, 2500))) * CFrame.Angles(-math.pi / 2, 0, 0)
+              end)
+            end
+          else
+            pcall(function()
+              local y = root.Position.Y
+              root.CFrame = CFrame.new(root.Position.X, y - 500, root.Position.Z) * CFrame.Angles(-math.pi / 2, 0, 0)
+            end)
+            nbState.voidState, nbState.voidT, nbState.lastRandTp = 1, now, now
+          end
+          if hud then
+            hud.Text = ("Nebula [%s]: in the void"):format(tostring(mode))
+          end
+        end
+      end
+      if nbRun and nbRun.Heartbeat then
+        pcall(function()
+          nbState.conn = nbRun.Heartbeat:Connect(nbstep)
+        end)
+      end
+      task.spawn(function()
+        while true do
+          task.wait(0.5)
+          nbapplymobilevis()
+        end
+      end)
+      vNb:registerbuilder(function()
+        local sNb = vNb:section({name = "Nebula Counter", side = "left"})
+        sNb:toggle({name = "Enable Counter", flag = "nebula_enabled", default = false, callback = function(on)
+          nbState.started = false
+          nbState.mode = nil
+        end})
+        sNb:dropdown({name = "Mode", flag = "nebula_mode", items = {"ue counter", "Kicia counter", "Solix counter"}, default = nbcfg("mode"), callback = function(m)
+          nbState.started = false
+          nbState.mode = nil
+        end})
+        sNb:toggle({name = "Show HUD", flag = "nebula_hud", default = true})
+        sNb:slider({name = "Void Speed", flag = "nebula_voidspeed", min = 0, max = 20000, interval = 50, default = nbcfg("voidspeed")})
+        sNb:slider({name = "Kicia Cycle (ms)", flag = "nebula_cycle", min = 5, max = 500, interval = 5, default = nbcfg("cycle")})
+        sNb:slider({name = "Kicia Fly Speed", flag = "nebula_flyspeed", min = 100, max = 50000, interval = 100, default = nbcfg("flyspeed")})
+        sNb:slider({name = "Kicia Boost", flag = "nebula_boost", min = 0, max = 1000000, interval = 1000, default = nbcfg("boost")})
+        sNb:slider({name = "Kicia Depth", flag = "nebula_depth", min = 0, max = 30, interval = 1, default = nbcfg("depth")})
+        local sNb2 = vNb:section({name = "Info", side = "right"})
+        sNb2:label({text = "ue counter pulls you into the void.", height = 14})
+        sNb2:label({text = "Kicia/Solix counter zigzag-boosts out of their lock.", height = 14})
+        sNb2:label({text = "Auto-disables your ragebot while on.", height = 14})
+      end)
+    end
     local flag10 = false
     local flag11 = false
     local n4 = 0
@@ -59748,6 +60040,32 @@ v.modules["core/ui/app"] = function()
         if ui.setmobilebuttonsside then
           ui:setmobilebuttonsside(arg)
         end
+        queueInterfaceSave()
+      end})
+      local function nbvisinline()
+        local showT = (flags["mobile_show_toggle_btn"] ~= false)
+        local showL = (flags["mobile_show_lock_btn"] ~= false)
+        pcall(function()
+          if ui.mobiletogglebtn then
+            ui.mobiletogglebtn.Visible = showT
+          end
+          if ui.mobiletoggleouter then
+            ui.mobiletoggleouter.Visible = showT
+          end
+          if ui.mobilelockbtn then
+            ui.mobilelockbtn.Visible = showL
+          end
+          if ui.mobilelockouter then
+            ui.mobilelockouter.Visible = showL
+          end
+        end)
+      end
+      v45:toggle({name = "Show Toggle UI Button", flag = "mobile_show_toggle_btn", default = true, callback = function(show)
+        nbvisinline()
+        queueInterfaceSave()
+      end})
+      v45:toggle({name = "Show Lock UI Button", flag = "mobile_show_lock_btn", default = true, callback = function(show)
+        nbvisinline()
         queueInterfaceSave()
       end})
       local v48 = v45:slider({name = "Button Transparency", flag = "mobile_button_transparency", min = 0, max = 100, default = kMobileDefaultBtnTransparency, suffix = "%", callback = function(arg)
