@@ -1438,7 +1438,12 @@ bgImg.Active = false
 bgImg.Interactable = false
 bgImg.Parent = frame
 task.spawn(function()
+local function say(msg)
+print("[MEW] " .. msg)
+pcall(function() tbl17.aB().get():Notify("[MEW] " .. tostring(msg)) end)
+end
 local gca = getcustomasset or getsynasset
+say("gca=" .. tostring(gca ~= nil) .. " writefile=" .. tostring(writefile ~= nil))
 local done = false
 if gca and writefile then
 local ok, err = pcall(function()
@@ -1462,11 +1467,16 @@ writefile("kiciarebuild/cache/mew_bg.jpeg", buffer.readstring(out, 0, n))
 bgImg.Image = gca("kiciarebuild/cache/mew_bg.jpeg")
 done = bgImg.Image ~= nil and bgImg.Image ~= ""
 end)
-if not done then warn("[MEW] custom bg failed: " .. tostring(err)) end
+say(done and "custom cat bg loaded" or ("custom bg failed: " .. tostring(err)))
 end
 if not done then
 bgImg.Image = "rbxthumb://type=Asset&id=5426323271&w=420&h=420"
+say("fallback rbxthumb cat set")
 end
+task.delay(4, function()
+local im = tostring(bgImg.Image)
+say("bg image now: " .. im:sub(1, 50))
+end)
 pcall(function() game:GetService("ContentProvider"):PreloadAsync({ bgImg }) end)
 end)
 local bgCorner = Instance.new("UICorner")
