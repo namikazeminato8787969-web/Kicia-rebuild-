@@ -158,7 +158,7 @@ src = rep(src, "v117(arg3, \"CFrame\", CFrame.new(cframe.Position))\nreturn cfra
     "v117(arg3, \"CFrame\", CFrame.new(cframe.Position))\ntbl17._kdbg(\"glue-teleport\", \"head -> far cframe\")\nreturn cframe",
     "dbg-glue-teleport")
 src = rep(src, "Stability=0.15,ShootFrames=1,PrioritizeHackers=false,",
-    [[Stability=0.15,ShootFrames=1,PrioritizeHackers=false,ElisiumRage={ AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "random pos", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true },]],
+    [[Stability=0.15,ShootFrames=1,PrioritizeHackers=false,ElisiumRage={ AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "none", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true },]],
     "cfg-elisium")
 src = rep(src, "Flickbot={Enabled=false,",
     [[NebulaCounter={ Enabled = false, Mode = "ue counter", Hud = true, KiciaCycleMs = 50, KiciaFlyMs = 25, KiciaBoost = 100000, KiciaBoostMs = 600, KiciaFlySpeed = 15000, KiciaZigAmp = 400, KiciaZigFreq = 8, KiciaDepth = 6, KiciaRadius = 30, VoidSpeed = 3000, Legits = true, Bots = true, MaxLegits = 1, LegitDelay = 3, LegitStay = 35, LegitGap = 50, LegitLead = 6, BotStay = 35, BotGap = 50, BotLead = 6 },Flickbot={Enabled=false,]],
@@ -364,7 +364,7 @@ u:AddDropdown({ Label = "Priority Weapon", Options = { "primary", "secondary" },
 u:AddToggle({ Label = "Swap Weapon On Empty", Config = P("SwapWeaponOnEmpty") })
 u:AddDropdown({ Label = "Swap When", Options = { "ammo reserve", "ammo" }, Labels = { ["ammo reserve"] = "Ammo + Reserve", ammo = "Ammo" }, Config = P("SwapWhen") })
 u:AddToggle({ Label = "Auto Crouch", Config = P("AutoCrouch") })
-u:AddDropdown({ Label = "Safe Method", Options = { "random pos", "underground", "void" }, Labels = { ["random pos"] = "Random Pos", underground = "Underground", void = "Void" }, Config = P("SafeMethod") })
+u:AddDropdown({ Label = "Safe Method", Options = { "none", "random pos", "underground", "void" }, Labels = { none = "None", ["random pos"] = "Random Pos", underground = "Underground", void = "Void" }, Config = P("SafeMethod") })
 u:AddSlider({ Label = "Underground Depth", Min = 5, Max = 14, Step = 1, Config = P("UndergroundDepth") })
 u:AddToggle({ Label = "Void Spam", Config = P("VoidSpam", "Enabled") })
 u:AddSlider({ Label = "Void Hide (s)", Min = 0.05, Max = 5, Step = 0.01, Config = P("VoidSpam", "HideSeconds") })
@@ -690,6 +690,7 @@ return client + Vector3.new(0, y - position.Y, 0)
 end
 index2.SetSafe = function(arg, method)
 arg:ReleaseGlue()
+if method == "none" or method == nil then arg:ClearSafe() return end
 if not arg.desync then return end
 local vs = cfg("VoidSpam")
 if type(vs) == "table" and vs.Enabled and arg.voidPhase == "hide" then
@@ -1242,7 +1243,7 @@ if now - _acbLast < 0.5 then return end
 _acbLast = now
 local rb0 = _acbStore.Data.Ragebot
 if type(rb0) == "table" and type(rb0.ElisiumRage) ~= "table" then
-pcall(function() _acbStore:Set({ "Ragebot", "ElisiumRage" }, { AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "random pos", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true }) end)
+pcall(function() _acbStore:Set({ "Ragebot", "ElisiumRage" }, { AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "none", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true }) end)
 end
 if type(_acbStore.Data.NebulaCounter) ~= "table" then
 pcall(function() _acbStore:Set({ "NebulaCounter" }, { Enabled = false, Mode = "ue counter", Hud = true, KiciaCycleMs = 50, KiciaFlyMs = 25, KiciaBoost = 100000, KiciaBoostMs = 600, KiciaFlySpeed = 15000, KiciaZigAmp = 400, KiciaZigFreq = 8, KiciaDepth = 6, KiciaRadius = 30, VoidSpeed = 3000, Legits = true, Bots = true, MaxLegits = 1, LegitDelay = 3, LegitStay = 35, LegitGap = 50, LegitLead = 6, BotStay = 35, BotGap = 50, BotLead = 6 }) end)
@@ -1270,6 +1271,220 @@ src = rep(src, "v199:HeartbeatUpdate()\nv190:Update(arg2)",
 v190:Update(arg2)
 if K.NebulaInst then K.NebulaInst:Update(arg2) end]],
     "nebula-heartbeat")
+src = rep(src, "Sliding={Enabled=false,Speed=10,Keybind={State=false,Kind=\"Always\",Bind=nil,ShowInList=true,Invisible=false}},Noclip=",
+    "Sliding={Enabled=false,Speed=10,Keybind={State=false,Kind=\"Always\",Bind=nil,ShowInList=true,Invisible=false}},HyperSlide={Enabled=false,Keybind={State=false,Kind=\"Always\",Bind=nil,ShowInList=true,Invisible=false}},Noclip=",
+    "hyperslide-config")
+src = rep(src, 'l(N,"Sliding","Sliding",true,{Label="Multiplier",Min=1,Max=10,Step=0.01});',
+    'l(N,"Sliding","Sliding",true,{Label="Multiplier",Min=1,Max=10,Step=0.01});I(N,"Hyper Slide",{"Always","Toggle","Hold"},{"Movement","HyperSlide"},true);',
+    "hyperslide-ui")
+src = rep(src, [[
+do -- be]],
+    [[
+do -- hscore
+local function fn35()
+local store = tbl17.bG()
+local trove = tbl17.k()
+local Players = cloneref(game:GetService("Players"))
+local Workspace = cloneref(game:GetService("Workspace"))
+local player = Players.LocalPlayer
+
+local function hsOn()
+local settings = store.Data.Movement and store.Data.Movement.HyperSlide
+if not settings or not settings.Enabled then return false end
+local kb = settings.Keybind
+if kb ~= nil and kb.State == false then return false end
+return true
+end
+
+local index2 = {}
+index2.__index = index2
+
+index2.new = function()
+return setmetatable({
+_trove = trove.new("hyper_slide"),
+_mech = nil,
+_ceiling = nil,
+_active = false,
+_loading = false,
+}, index2)
+end
+
+index2.ensure = function(arg)
+if arg._active then return end
+arg._active = true
+
+if not arg._mech and not arg._loading then
+arg._loading = true
+task.spawn(function()
+local ok1, scripts = pcall(function() return player:WaitForChild("PlayerScripts", 8) end)
+local ctrl = ok1 and scripts and scripts:WaitForChild("Controllers", 8)
+if ctrl then
+local ok2, m = pcall(require, ctrl:WaitForChild("MechanicsController", 8))
+if ok2 then arg._mech = m end
+end
+arg._loading = false
+end)
+end
+
+if not arg._ceiling then
+local ceiling = Instance.new("Part")
+ceiling.Name = "HyperSlideCeiling"
+ceiling.Size = Vector3.new(8, 0.3, 8)
+ceiling.Anchored = true
+ceiling.CanCollide = true
+ceiling.Transparency = 1
+ceiling.CanQuery = false
+ceiling.CanTouch = false
+ceiling.Material = Enum.Material.SmoothPlastic
+ceiling.Parent = Workspace
+arg._ceiling = ceiling
+end
+end
+
+index2.teardown = function(arg)
+if not arg._active then return end
+arg._active = false
+arg._mech = nil
+if arg._ceiling then
+pcall(function() arg._ceiling:Destroy() end)
+arg._ceiling = nil
+end
+end
+
+index2.Update = function(arg, dt)
+if not hsOn() then
+arg:teardown()
+return
+end
+arg:ensure()
+if not arg._mech or not arg._ceiling then return end
+
+if arg._mech._sliding_cooldown and arg._mech._sliding_cooldown > 0 then
+arg._mech._sliding_cooldown = 0
+end
+
+local char = player.Character
+local root = char and char:FindFirstChild("HumanoidRootPart")
+if root then
+arg._ceiling.CFrame = CFrame.new(root.Position + Vector3.new(0, 2.42, 0))
+end
+end
+
+index2.Destroy = function(arg)
+arg:teardown()
+arg._trove:Destroy()
+end
+
+return index2
+end
+tbl17.hscore = function()
+local c = tbl17.cache.hscore
+if not c then c = { c = fn35() } tbl17.cache.hscore = c end
+return c.c
+end
+end
+
+do -- be]],
+    "hyperslide-module")
+src = rep(src, [[K.NebulaInst = v147:Add(_kInstN)
+else
+warn("[Kicia] Nebula Counter failed to start: " .. tostring(_kInstN))
+end]],
+    [[K.NebulaInst = v147:Add(_kInstN)
+else
+warn("[Kicia] Nebula Counter failed to start: " .. tostring(_kInstN))
+end
+do
+local _kOkH, _kInstH = pcall(function() return tbl17.hscore().new() end)
+if _kOkH and _kInstH then
+K.HyperSlideInst = v147:Add(_kInstH)
+else
+warn("[Kicia] HyperSlide failed to start: " .. tostring(_kInstH))
+end
+end]],
+    "hyperslide-instance")
+src = rep(src, "if K.NebulaInst then K.NebulaInst:Update(arg2) end",
+    "if K.NebulaInst then K.NebulaInst:Update(arg2) end\nif K.HyperSlideInst then K.HyperSlideInst:Update(arg2) end",
+    "hyperslide-heartbeat")
+src = rep(src, [[frame.AutomaticSize = Enum.AutomaticSize.XY
+v119:Bind(frame, "BackgroundColor3", v86[168])
+frame.Parent = parent
+v118:Add(frame)]],
+    [[frame.AutomaticSize = Enum.AutomaticSize.XY
+v119:Bind(frame, "BackgroundColor3", v86[168])
+frame.Parent = parent
+v118:Add(frame)
+do
+local bgImg = Instance.new("ImageLabel")
+bgImg.Name = "GothBackground"
+bgImg.BackgroundTransparency = 1
+bgImg.ImageTransparency = 0.45
+bgImg.ScaleType = Enum.ScaleType.Crop
+bgImg.Size = UDim2.fromScale(1, 1)
+bgImg.ZIndex = 200
+bgImg.Active = false
+bgImg.Interactable = false
+bgImg.Parent = frame
+task.spawn(function()
+local gca = getcustomasset or getsynasset
+if gca and writefile then
+local ok = pcall(function()
+local data = game:HttpGet("https://raw.githubusercontent.com/namikazeminato8787969-web/Kicia-rebuild-/vibe/loader-v2-f8d5bf/mew_bg.jpeg", true)
+writefile("mew_bg.jpeg", data)
+bgImg.Image = gca("mew_bg.jpeg")
+end)
+if not ok then warn("[MEW] background image load failed") end
+else
+warn("[MEW] getcustomasset unavailable - no background image")
+end
+local CP = game:GetService("ContentProvider")
+pcall(function() CP:PreloadAsync({ bgImg }) end)
+end)
+local bgCorner = Instance.new("UICorner")
+bgCorner.CornerRadius = UDim.new(0, 6)
+bgCorner.Parent = bgImg
+local shade = Instance.new("UIGradient")
+shade.Rotation = 90
+shade.Transparency = NumberSequence.new({
+NumberSequenceKeypoint.new(0, 0),
+NumberSequenceKeypoint.new(1, 0.2),
+})
+shade.Parent = bgImg
+end]],
+    "mew-background")
+src = rep(src, [[imageLabel.BorderSizePixel = v86[186]
+if image ~= nil and image == K.LithiumLogo then
+imageLabel.ImageColor3 = Color3.new(1, 1, 1)
+imageLabel.ScaleType = Enum.ScaleType.Fit
+else
+arg3:Bind(imageLabel, v86[156], "Accent")
+end
+imageLabel.Parent = frame2]],
+    [[imageLabel.BorderSizePixel = v86[186]
+if image ~= nil and image == K.LithiumLogo then
+imageLabel.ImageColor3 = Color3.new(1, 1, 1)
+imageLabel.ScaleType = Enum.ScaleType.Fit
+else
+arg3:Bind(imageLabel, v86[156], "Accent")
+end
+imageLabel.Image = ""
+local mew = Instance.new("TextLabel")
+mew.Name = "MEWLogo"
+mew.BackgroundTransparency = 1
+mew.AnchorPoint = Vector2.new(0.5, 0.5)
+mew.Position = UDim2.fromScale(0.5, 0.5)
+mew.Size = UDim2.fromScale(1.5, 0.8)
+mew.Font = Enum.Font.Creepster
+mew.Text = "MEW"
+mew.TextScaled = true
+mew.TextColor3 = Color3.fromRGB(205, 40, 85)
+local mewStroke = Instance.new("UIStroke")
+mewStroke.Color = Color3.fromRGB(20, 4, 12)
+mewStroke.Thickness = 1.5
+mewStroke.Parent = mew
+mew.Parent = imageLabel
+imageLabel.Parent = frame2]],
+    "mew-logo")
 local fn, err = loadstring(src)
 if not fn then
     error("[Kicia loader] patched source failed to compile: " .. tostring(err))
