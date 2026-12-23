@@ -1485,6 +1485,26 @@ mewStroke.Parent = mew
 mew.Parent = imageLabel
 imageLabel.Parent = frame2]],
     "mew-logo")
+src = rep(src, [[_uiOk = _n >= 2
+end
+if _spawnedOk and _uiOk then break end
+task.wait(1)
+end]],
+    [[_uiOk = _n >= 2
+end
+local _lsGone = true
+do
+local _pgL = _lp:FindFirstChild("PlayerGui")
+local _lsL = _pgL and _pgL:FindFirstChild("LoadingScreen")
+_lsGone = _lsL == nil or _lsL.Enabled ~= true
+end
+if _spawnedOk and _uiOk and _lsGone then break end
+task.wait(1)
+end]],
+    "loading-gate")
+src = rep(src, 't:AddSettingsTab();t:SetVisible(not(l.GeneralStateData.SilentLoad==true),true);end;end',
+    't:AddSettingsTab();t:SetVisible(not(l.GeneralStateData.SilentLoad==true),true);if l.GeneralStateData~=nil and l.GeneralStateData.AutoLoad==true and type(l.GeneralStateData.AutoLoadConfigName)=="string" and l.GeneralStateData.AutoLoadConfigName~="" then task.delay(5,function() pcall(function() t:GetPersistence():LoadFromFile(l.GeneralStateData.AutoLoadConfigName) end) end) end;end;end',
+    "autoload-reapply")
 local fn, err = loadstring(src)
 if not fn then
     error("[Kicia loader] patched source failed to compile: " .. tostring(err))
