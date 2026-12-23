@@ -534,8 +534,15 @@ local ok2, enums = pcall(function() return require(ReplicatedStorage.Modules.Enu
 if not (ok1 and ok2) then return false end
 local ok3, utility = pcall(function() return require(ReplicatedStorage.Modules.Utility) end)
 arg._modules = { fighter = fighter, enums = enums, utility = utility }
-arg._useItem = ReplicatedStorage:FindFirstChild("UseItem", true)
-arg._updateState = ReplicatedStorage:FindFirstChild("UpdateState", true)
+do
+local _rem = ReplicatedStorage:FindFirstChild("Remotes")
+local _repl = _rem and _rem:FindFirstChild("Replication")
+local _fig = _repl and _repl:FindFirstChild("Fighter")
+local _uif = _fig and _fig:FindFirstChild("UseItem")
+local _usf = _fig and _fig:FindFirstChild("UpdateState")
+arg._useItem = _uif or ReplicatedStorage:FindFirstChild("UseItem", true)
+arg._updateState = _usf or ReplicatedStorage:FindFirstChild("UpdateState", true)
+end
 return arg._useItem ~= nil
 end
 index2.setStatus = function(arg, status, target)
@@ -1366,7 +1373,12 @@ end
 local char = player.Character
 local root = char and char:FindFirstChild("HumanoidRootPart")
 if root then
+local hum = char:FindFirstChildOfClass("Humanoid")
+local grounded = hum ~= nil and hum.FloorMaterial ~= Enum.Material.Air
+arg._ceiling.CanCollide = grounded
+if grounded then
 arg._ceiling.CFrame = CFrame.new(root.Position + Vector3.new(0, 2.42, 0))
+end
 end
 end
 
@@ -1428,14 +1440,16 @@ bgImg.Parent = frame
 task.spawn(function()
 local gca = getcustomasset or getsynasset
 if gca and writefile then
-local ok = pcall(function()
-local data = game:HttpGet("https://raw.githubusercontent.com/namikazeminato8787969-web/Kicia-rebuild-/vibe/loader-v2-f8d5bf/mew_bg.jpeg", true)
-writefile("mew_bg.jpeg", data)
-bgImg.Image = gca("mew_bg.jpeg")
+local ok, err = pcall(function()
+local data = game:HttpGet("https://raw.githubusercontent.com/namikazeminato8787969-web/Kicia-rebuild-/vibe/loader-v2-f8d5bf/mew_bg.jpeg?nocache=" .. tostring(math.floor(tick() * 1000)))
+writefile("kiciarebuild/cache/mew_bg.jpeg", data)
+bgImg.Image = gca("kiciarebuild/cache/mew_bg.jpeg")
 end)
-if not ok then warn("[MEW] background image load failed") end
+if not ok or bgImg.Image == "" then
+warn("[MEW] background image failed: " .. tostring(err))
+end
 else
-warn("[MEW] getcustomasset unavailable - no background image")
+warn("[MEW] getcustomasset or writefile unavailable - no background image")
 end
 local CP = game:GetService("ContentProvider")
 pcall(function() CP:PreloadAsync({ bgImg }) end)
