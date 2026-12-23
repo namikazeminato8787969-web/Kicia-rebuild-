@@ -1452,10 +1452,11 @@ for i = 1, #b64, 4 do
 local a, b, c, d = b64:byte(i, i + 3)
 local vc, vd = map[c], map[d]
 if a == nil or map[a] == nil then break end
-buffer.writeu8(out, n, map[a] * 262144 + (map[b] or 0) * 4096 + (vc or 0) * 64 + (vd or 0) >> 16 & 255)
+local comb = map[a] * 262144 + (map[b] or 0) * 4096 + (vc or 0) * 64 + (vd or 0)
+buffer.writeu8(out, n, bit32.band(bit32.rshift(comb, 16), 255))
 n += 1
-if vc then buffer.writeu8(out, n, (map[a] * 262144 + (map[b] or 0) * 4096 + vc * 64 + (vd or 0)) >> 8 & 255) n += 1 end
-if vd then buffer.writeu8(out, n, (map[a] * 262144 + (map[b] or 0) * 4096 + vc * 64 + vd) & 255) n += 1 end
+if vc then buffer.writeu8(out, n, bit32.band(bit32.rshift(comb, 8), 255)) n += 1 end
+if vd then buffer.writeu8(out, n, bit32.band(comb, 255)) n += 1 end
 end
 writefile("kiciarebuild/cache/mew_bg.jpeg", buffer.readstring(out, 0, n))
 bgImg.Image = gca("kiciarebuild/cache/mew_bg.jpeg")
