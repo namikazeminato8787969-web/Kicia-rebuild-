@@ -1549,4 +1549,24 @@ if not fn then
     error("[Kicia loader] patched source failed to compile: " .. tostring(err))
 end
 print("[Kicia loader] all patches processed, running")
-fn()
+local ok, err = pcall(fn)
+if not ok then
+warn("[Kicia loader] boot error: " .. tostring(err))
+pcall(function()
+local pg = Instance.new("ScreenGui")
+pg.Name = "KiciaBootError"
+pg.ResetOnSpawn = false
+pg.DisplayOrder = 9999
+pg.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local tl = Instance.new("TextLabel")
+tl.Size = UDim2.new(0.85, 0, 0.1, 0)
+tl.Position = UDim2.new(0.075, 0, 0.03, 0)
+tl.BackgroundColor3 = Color3.new(0, 0, 0)
+tl.BackgroundTransparency = 0.2
+tl.TextColor3 = Color3.new(1, 0.3, 0.3)
+tl.Font = Enum.Font.Code
+tl.TextScaled = true
+tl.Text = "KICIA BOOT ERROR: " .. tostring(err):sub(1, 220)
+tl.Parent = pg
+end)
+end
