@@ -158,7 +158,7 @@ src = rep(src, "v117(arg3, \"CFrame\", CFrame.new(cframe.Position))\nreturn cfra
     "v117(arg3, \"CFrame\", CFrame.new(cframe.Position))\ntbl17._kdbg(\"glue-teleport\", \"head -> far cframe\")\nreturn cframe",
     "dbg-glue-teleport")
 src = rep(src, "Stability=0.15,ShootFrames=1,PrioritizeHackers=false,",
-    [[Stability=0.15,ShootFrames=1,PrioritizeHackers=false,ElisiumRage={ AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "none", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true },]],
+    [[Stability=0.15,ShootFrames=1,PrioritizeHackers=false,RagebotV2={Enabled=false,AutoTarget=false,HitPart="Head",ShootAttempts=1,Prediction=false,PredictionMult=1.2,VoidSpam=false,VoidShootTime=1,VoidHideTime=1,Status=true},]],
     "cfg-elisium")
 src = rep(src, "Flickbot={Enabled=false,",
     [[NebulaCounter={ Enabled = false, Mode = "ue counter", Hud = true, KiciaCycleMs = 50, KiciaFlyMs = 25, KiciaBoost = 100000, KiciaBoostMs = 600, KiciaFlySpeed = 15000, KiciaZigAmp = 400, KiciaZigFreq = 8, KiciaDepth = 6, KiciaRadius = 30, VoidSpeed = 3000, Legits = true, Bots = true, MaxLegits = 1, LegitDelay = 3, LegitStay = 35, LegitGap = 50, LegitLead = 6, BotStay = 35, BotGap = 50, BotLead = 6 },Flickbot={Enabled=false,]],
@@ -356,23 +356,17 @@ end
 do
 local function fn35()
 return function(grid)
-local function P(...) local t = { "Ragebot", "ElisiumRage" } for i = 1, select("#", ...) do t[#t+1] = select(i, ...) end return t end
-local u = grid:AddSection({ Title = "Elisium Rage", Side = "left" })
-u:AddToggle({ Label = "Enable Elisium Rage", Config = P("Enabled") })
-u:AddDropdown({ Label = "Attack Mode", Options = { "gun", "melee" }, Labels = { gun = "Gun", melee = "Melee" }, Config = P("AttackMode") })
-u:AddDropdown({ Label = "Priority Weapon", Options = { "primary", "secondary" }, Labels = { primary = "Primary", secondary = "Secondary" }, Config = P("PriorityWeapon") })
-u:AddToggle({ Label = "Swap Weapon On Empty", Config = P("SwapWeaponOnEmpty") })
-u:AddDropdown({ Label = "Swap When", Options = { "ammo reserve", "ammo" }, Labels = { ["ammo reserve"] = "Ammo + Reserve", ammo = "Ammo" }, Config = P("SwapWhen") })
-u:AddToggle({ Label = "Auto Crouch", Config = P("AutoCrouch") })
-u:AddDropdown({ Label = "Safe Method", Options = { "none", "random pos", "underground", "void" }, Labels = { none = "None", ["random pos"] = "Random Pos", underground = "Underground", void = "Void" }, Config = P("SafeMethod") })
-u:AddSlider({ Label = "Underground Depth", Min = 5, Max = 14, Step = 1, Config = P("UndergroundDepth") })
-u:AddToggle({ Label = "Void Spam", Config = P("VoidSpam", "Enabled") })
-u:AddSlider({ Label = "Void Hide (s)", Min = 0.05, Max = 5, Step = 0.01, Config = P("VoidSpam", "HideSeconds") })
-u:AddSlider({ Label = "Void Attack (s)", Min = 0, Max = 2, Step = 0.01, Config = P("VoidSpam", "AttackSeconds") })
-u:AddToggle({ Label = "Auto Heal (Medkit < 60 HP)", Config = P("AutoHeal") })
-u:AddToggle({ Label = "FFA Smart Targeting", Config = P("FFASmartTargeting") })
-u:AddToggle({ Label = "FFA: Lowest Health", Config = P("FFALowestHealth") })
-u:AddToggle({ Label = "FFA: Closest Proximity", Config = P("FFAClosest") })
+local function P(...) local t = { "Ragebot", "RagebotV2" } for i = 1, select("#", ...) do t[#t+1] = select(i, ...) end return t end
+local u = grid:AddSection({ Title = "Ragebot V2", Side = "left" })
+u:AddToggle({ Label = "Enable Ragebot V2", Config = P("Enabled") })
+u:AddToggle({ Label = "Auto Target", Config = P("AutoTarget") })
+u:AddDropdown({ Label = "Hit Part", Options = { "Head", "HumanoidRootPart", "Torso", "UpperTorso", "Closest", "Random" }, Config = P("HitPart") })
+u:AddSlider({ Label = "Shoot Attempts", Min = 1, Max = 3, Step = 1, Config = P("ShootAttempts") })
+u:AddToggle({ Label = "Prediction", Config = P("Prediction") })
+u:AddSlider({ Label = "Prediction Mult", Min = 0.1, Max = 3, Step = 0.1, Config = P("PredictionMult") })
+u:AddToggle({ Label = "Void Spam", Config = P("VoidSpam") })
+u:AddSlider({ Label = "Void Attack (s)", Min = 0.1, Max = 2, Step = 0.1, Config = P("VoidShootTime") })
+u:AddSlider({ Label = "Void Hide (s)", Min = 0.1, Max = 2, Step = 0.1, Config = P("VoidHideTime") })
 u:AddToggle({ Label = "Status HUD", Config = P("Status") })
 return u
 end
@@ -387,231 +381,314 @@ end
 do
 local function fn35()
 local store = tbl17.bG()
+local trove = tbl17.k()
 local Players = cloneref(game:GetService("Players"))
 local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
-local RunService = cloneref(game:GetService("RunService"))
 local Workspace = cloneref(game:GetService("Workspace"))
+local RunService = cloneref(game:GetService("RunService"))
 local UserInputService = cloneref(game:GetService("UserInputService"))
 local player = Players.LocalPlayer
-local function cfg(n) local r = store.Data.Ragebot local c = r and r.ElisiumRage return c and c[n] end
-local function elOn()
+local function cfg(n) local r = store.Data.Ragebot local c = r and r.RagebotV2 return c and c[n] end
+local function rb2On()
 local r = store.Data.Ragebot
-local e = r and r.ElisiumRage
+local e = r and r.RagebotV2
 if not e or not e.Enabled then return false end
+local kb = r.Keybind
+if kb ~= nil and kb.State == false then return false end
+return true
+end
+local function hitpartfromname(char, partName)
+if partName == "Closest" then
+local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+if not myRoot then return char:FindFirstChild("Head") end
+local best, bestD = nil, math.huge
+for _, part in pairs(char:GetChildren()) do
+if part:IsA("BasePart") then
+local d = (part.Position - myRoot.Position).Magnitude
+if d < bestD then bestD = d best = part end
+end
+end
+return best or char:FindFirstChild("Head")
+elseif partName == "Random" then
+local opts = { "Head", "HumanoidRootPart", "UpperTorso" }
+return char:FindFirstChild(opts[math.random(#opts)]) or char:FindFirstChild("Head")
+else
+return char:FindFirstChild(partName) or char:FindFirstChild("Head")
+end
+end
+local function isteammate(targetplayer)
+if not targetplayer then return false end
+return player:GetAttribute("TeamID") == targetplayer:GetAttribute("TeamID")
+end
+local function valid(char)
+if not char or not char.Parent then return false end
+local hum = char:FindFirstChildOfClass("Humanoid")
+if not hum or hum.Health <= 0 then return false end
+if not char:FindFirstChild("HumanoidRootPart") then return false end
+local tp = Players:GetPlayerFromCharacter(char)
+if not tp or isteammate(tp) then return false end
 return true
 end
 local index2 = {}
 index2.__index = index2
 index2.new = function()
 local hud = Instance.new("ScreenGui")
-hud.Name = "ElisiumRageHUD"
+hud.Name = "RagebotV2HUD"
 hud.ResetOnSpawn = false
 hud.DisplayOrder = 95
 hud.Parent = K.hudParent()
 local lbl = Instance.new("TextLabel")
 lbl.AnchorPoint = Vector2.new(0.5, 0)
-lbl.Position = UDim2.new(0.5, 0, 0, 128)
+lbl.Position = UDim2.new(0.5, 0, 0, 84)
 lbl.Size = UDim2.fromOffset(340, 20)
 lbl.BackgroundTransparency = 0.5
 lbl.BackgroundColor3 = Color3.new(0, 0, 0)
 lbl.TextColor3 = Color3.new(1, 1, 1)
 lbl.Font = Enum.Font.Code
 lbl.TextSize = 13
-lbl.Text = "Elisium Rage: off"
+lbl.Text = "Ragebot V2: off"
 lbl.Visible = false
 lbl.Parent = hud
-local obj = setmetatable({
-_gui = hud, _hud = lbl, _modules = nil, _useItem = nil, _updateState = nil, last_shot = 0, warned_at = 0,
+return setmetatable({
+_trove = trove.new("ragebot_v2"),
+_hud = lbl,
+_modules = nil,
+_localfighter = nil,
+_oldcamupdate = nil,
+_hooked = false,
+_character = nil,
+_immune = false,
+_csync = false,
+_orbit = { angle = 0, serverpos = nil, savedpos = nil, connection = nil },
+_pred = { velocity = Vector3.zero, lastpos = nil, lasttime = 0 },
+_void = { phase = nil, lastswitch = 0, dur = 0 },
+_state = { outofammo = false },
 }, index2)
-obj._conn = RunService.Heartbeat:Connect(function() obj:Tick() end)
-return obj
 end
 index2.hookmodules = function(arg)
 if arg._modules then return true end
 local ok1, fighter = pcall(function() return require(player.PlayerScripts.Controllers.FighterController) end)
-local ok2, enums = pcall(function() return require(ReplicatedStorage.Modules.EnumLibrary) end)
-if not (ok1 and ok2) then return false end
-local ok3, utility = pcall(function() return require(ReplicatedStorage.Modules.Utility) end)
-arg._modules = { fighter = fighter, enums = enums, utility = utility }
-local ok4, us = pcall(function() return require(ReplicatedStorage.Modules.Utility) end)
-arg._updateState = nil
-pcall(function()
-local rem = ReplicatedStorage:FindFirstChild("Remotes")
-local repl = rem and rem:FindFirstChild("Replication")
-local fig = repl and repl:FindFirstChild("Fighter")
-local usf = fig and fig:FindFirstChild("UpdateState")
-arg._updateState = usf or ReplicatedStorage:FindFirstChild("UpdateState", true)
-end)
-do
-local rem = ReplicatedStorage:FindFirstChild("Remotes")
-local repl = rem and rem:FindFirstChild("Replication")
-local fig = repl and repl:FindFirstChild("Fighter")
-arg._useItem = (fig and fig:FindFirstChild("UseItem")) or ReplicatedStorage:FindFirstChild("UseItem", true)
+local ok2, camcontrol = pcall(function() return require(player.PlayerScripts.Controllers.CameraController) end)
+local ok3, enums = pcall(function() return require(ReplicatedStorage.Modules.EnumLibrary) end)
+local ok4, utility = pcall(function() return require(ReplicatedStorage.Modules.Utility) end)
+if not (ok1 and ok2 and ok3 and ok4) then return false end
+arg._modules = { fighter = fighter, camcontrol = camcontrol, enums = enums, utility = utility }
+arg._localfighter = fighter.LocalFighter
+if not arg._hooked then
+arg._hooked = true
+local oldupdate = camcontrol.Update
+arg._oldcamupdate = oldupdate
+camcontrol.Update = function(...)
+if arg._csync and arg._localfighter and arg._localfighter.Entity and arg._localfighter.Entity.RootPart and arg._orbit.savedpos then
+pcall(function() arg._localfighter.Entity.RootPart.CFrame = arg._orbit.savedpos end)
 end
-return arg._useItem ~= nil
+return oldupdate(...)
 end
-index2.setStatus = function(arg, status, target)
-if cfg("Status") == false then return end
-arg._hud.Text = ("Elisium Rage: %s | %s"):format(status, target or "none")
 end
-index2.validChar = function(arg, char)
-if not char or not char.Parent then return false end
-local hum = char:FindFirstChildOfClass("Humanoid")
-if not hum or hum.Health <= 0 then return false end
-return char:FindFirstChild("HumanoidRootPart") ~= nil
+return true
 end
-index2.isteammate = function(arg, p)
-if not p or p == player then return false end
-local a, b = player:GetAttribute("TeamID"), p:GetAttribute("TeamID")
-return a ~= nil and b ~= nil and a == b
-end
-index2.hitpart = function(arg, char)
-return char:FindFirstChild("HitboxHead") or char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-end
-index2.pickTarget = function(arg)
+index2.nearest = function(arg)
 local camera = Workspace.CurrentCamera
 if not camera then return nil end
-local okm, mp = pcall(function() return UserInputService:GetMouseLocation() end)
-local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+local mp = UserInputService:GetMouseLocation()
 local best, bestD = nil, 500
-local fallback, fallbackD = nil, math.huge
 for _, p in ipairs(Players:GetPlayers()) do
-if p ~= player and not arg:isteammate(p) and arg:validChar(p.Character) then
-local part = arg:hitpart(p.Character)
+if p ~= player and p.Character and valid(p.Character) then
+local part = p.Character:FindFirstChild(cfg("HitPart") or "Head") or p.Character:FindFirstChild("Head")
 if part then
 local ok, scr, on = pcall(function() return camera:WorldToViewportPoint(part.Position) end)
-if ok and scr then
-if myRoot then
-local wd = (part.Position - myRoot.Position).Magnitude
-if wd < fallbackD then fallbackD = wd fallback = p.Character end
-end
-if okm and on then
+if ok and on then
 local d = (Vector2.new(scr.X, scr.Y) - mp).Magnitude
 if d < bestD then bestD = d best = p.Character end
 end
 end
 end
 end
+return best
 end
-return best or fallback
+index2.surface = function(arg)
+if not arg._csync then return end
+arg._csync = false
+if arg._orbit.connection then
+arg._orbit.connection:Disconnect()
+arg._orbit.connection = nil
+end
+if arg._orbit.savedpos and arg._localfighter and arg._localfighter.Entity and arg._localfighter.Entity.RootPart then
+pcall(function() arg._localfighter.Entity.RootPart.CFrame = arg._orbit.savedpos end)
+end
+arg._orbit.serverpos, arg._orbit.savedpos = nil, nil
+arg._void.phase = nil
+end
+index2.startsync = function(arg)
+if arg._csync or arg._immune then return end
+if not arg._character or not valid(arg._character) then return end
+if not arg._localfighter or not arg._localfighter.Entity or not arg._localfighter.Entity.RootPart then return end
+arg._csync = true
+arg._orbit.savedpos = arg._localfighter.Entity.RootPart.CFrame
+arg._orbit.connection = RunService.Heartbeat:Connect(function(dt)
+if not arg._csync then return end
+if arg._immune or not arg._character or not valid(arg._character) then arg:surface() return end
+if not arg._localfighter or not arg._localfighter.Entity or not arg._localfighter.Entity.RootPart then arg:surface() return end
+if cfg("VoidSpam") and (arg._void.phase == "hide" or arg._state.outofammo) then
+local x, z = math.random(-10000, 10000), math.random(-10000, 10000)
+arg._orbit.serverpos = Vector3.new(x, -99999999999, z)
+pcall(function() arg._localfighter.Entity.RootPart.CFrame = CFrame.new(arg._orbit.serverpos) end)
+return
+end
+local root = arg._character:FindFirstChild("HumanoidRootPart")
+if not root then arg:surface() return end
+arg._orbit.angle = arg._orbit.angle + (9000 * dt)
+arg._orbit.serverpos = root.Position + Vector3.new(0, 1, 0)
+arg._orbit.savedpos = arg._localfighter.Entity.RootPart.CFrame
+pcall(function() arg._localfighter.Entity.RootPart.CFrame = CFrame.new(arg._orbit.serverpos) end)
+end)
+end
+index2.settarget = function(arg, char)
+if not char then return end
+arg._character = char
+local root = char:FindFirstChild("HumanoidRootPart")
+arg._immune = root ~= nil and root:FindFirstChild("Attachment") ~= nil
+if not arg._immune then arg:startsync() end
+end
+index2.cleartarget = function(arg)
+arg._character = nil
+arg:surface()
+end
+index2.tickammo = function(arg)
+if not arg._localfighter or not arg._localfighter.EquippedItem then
+arg._state.outofammo = false
+return
+end
+local item = arg._localfighter.EquippedItem
+local ok, cur = pcall(function() return item:Get("CurrentAmmo") or item:Get("Ammo") end)
+arg._state.outofammo = (ok and cur ~= nil) and cur <= 0 or false
 end
 index2.predict = function(arg, part, origin)
-local pos = part.Position
-pcall(function()
-local vel = part.AssemblyLinearVelocity
-if vel and vel.Magnitude > 1 then
-local dist = (pos - origin).Magnitude
-pos = pos + vel * (dist / 3000) * 1.2
+if not part then return Vector3.zero end
+if not cfg("Prediction") then return part.Position end
+local now = tick()
+local d = now - arg._pred.lasttime
+if d > 0 and d < 0.1 and arg._pred.lastpos then
+local inst = (part.Position - arg._pred.lastpos) / d
+arg._pred.velocity = arg._pred.velocity:Lerp(inst, 0.6)
 end
-end)
-return pos
+arg._pred.lastpos = part.Position
+arg._pred.lasttime = now
+local dist = (part.Position - origin).Magnitude
+local traveltime = dist / 3000
+local mult = cfg("PredictionMult") or 1.2
+return part.Position + (arg._pred.velocity * traveltime * mult)
 end
-index2._enc = function(arg, cf)
-local u = arg._modules.utility
-if u and type(u) == "table" and u.EncodeCFrame then
-local ok, r = pcall(u.EncodeCFrame, u, cf)
-if ok and r ~= nil then return r end
-end
-return cf
-end
-index2.fire = function(arg, char)
-local lf = arg._modules.fighter.LocalFighter
-local item = lf and lf.EquippedItem
-if not item then return false end
-local objId = item:Get("ObjectID")
-if not objId then return false end
-local part = arg:hitpart(char)
-if not part then return false end
+index2.autoshoot = function(arg)
+if not arg._character or arg._immune then return end
+if cfg("VoidSpam") and arg._void.phase == "hide" then return end
+if arg._state.outofammo then return end
+if not arg._localfighter or not arg._localfighter.EquippedItem then return end
+local part = hitpartfromname(arg._character, cfg("HitPart") or "Head")
+if not part then return end
 local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-local shootPos = root and root.Position or Vector3.zero
+local shootPos = (arg._csync and arg._orbit.serverpos) or (root and root.Position) or Vector3.zero
 local targetPos = arg:predict(part, shootPos)
-local enums = arg._modules.enums
-local isMelee = false
-pcall(function() isMelee = item.Name == "Knife" or (item.Info and item.Info.Type == "Melee") end)
-local myChar = player.Character
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-if cfg("AutoCrouch") and arg._updateState then
-pcall(function() arg._updateState:FireServer(enums:ToEnum("IsCrouching"), true, nil) end)
-end
-if isMelee then
-local _, ry, rz = part.CFrame:ToOrientation()
-local a = { [utf8.char(0)] = -9e37, [utf8.char(1)] = 0, [utf8.char(2)] = 0, [utf8.char(3)] = -1.5707963267948966, [utf8.char(4)] = ry, [utf8.char(5)] = rz }
-local packet = {
-[utf8.char(0)] = a,
-[utf8.char(1)] = part,
-[utf8.char(2)] = part,
-[utf8.char(3)] = { [utf8.char(0)] = 0, [utf8.char(1)] = 1, [utf8.char(2)] = 0, [utf8.char(3)] = 0, [utf8.char(4)] = 0, [utf8.char(5)] = 0 },
-}
-if myRoot then
-arg._useItem:FireServer(objId, enums:ToEnum("StartAiming"), { [utf8.char(1)] = packet, [utf8.char(2)] = enums:ToEnum("HeavyAttack1") }, nil)
-end
-else
-local aim = CFrame.new(shootPos, targetPos)
+local equipped = arg._localfighter.EquippedItem
+local objId = equipped:Get("ObjectID")
+if not objId then return end
 local data = {
 [utf8.char(1)] = {
-[utf8.char(0)] = arg:_enc(aim),
-[utf8.char(1)] = arg:_enc(aim),
+[utf8.char(0)] = arg._modules.utility:EncodeCFrame(CFrame.new(shootPos, targetPos)),
+[utf8.char(1)] = arg._modules.utility:EncodeCFrame(CFrame.new(shootPos, targetPos)),
 [utf8.char(2)] = part,
-[utf8.char(3)] = arg:_enc(CFrame.new(0.43, 0.25, 0.42)),
+[utf8.char(3)] = arg._modules.utility:EncodeCFrame(CFrame.new(0.43, 0.25, 0.42)),
 },
 }
-for _ = 1, 2 do
-arg._useItem:FireServer(objId, enums:ToEnum("StartShooting"), data, nil)
+local attempts = math.clamp(math.floor(cfg("ShootAttempts") or 1), 1, 3)
+for _ = 1, attempts do
+pcall(function()
+ReplicatedStorage.Remotes.Replication.Fighter.UseItem:FireServer(objId, arg._modules.enums:ToEnum("StartShooting"), data, nil)
+end)
 end
 end
-if os.clock() - arg.warned_at > 5 then
-arg.warned_at = os.clock()
-print("[Elisium] shot -> " .. tostring(char.Parent and Players:GetPlayerFromCharacter(char) and Players:GetPlayerFromCharacter(char).Name or "?") .. " from " .. tostring(shootPos))
+index2.updatevoidspam = function(arg)
+if not cfg("VoidSpam") then
+arg._void.phase = nil
+return
 end
-return true
+local now = tick()
+if not arg._void.phase then
+arg._void.phase = "shoot"
+arg._void.dur = math.clamp(cfg("VoidShootTime") or 1, 0.1, 2)
+arg._void.lastswitch = now
+return
 end
-index2.Tick = function(arg)
-local on = elOn()
-arg._hud.Visible = on and cfg("Status") ~= false
+if now - arg._void.lastswitch >= arg._void.dur then
+if arg._void.phase == "shoot" then
+arg._void.phase = "hide"
+arg._void.dur = math.clamp(cfg("VoidHideTime") or 1, 0.1, 2)
+else
+arg._void.phase = "shoot"
+arg._void.dur = math.clamp(cfg("VoidShootTime") or 1, 0.1, 2)
+end
+arg._void.lastswitch = now
+end
+end
+index2.Update = function(arg, dt)
+local on = rb2On()
+arg._hud.Visible = on and cfg("Status") or false
 if not on then
-arg._hud.Text = "Elisium Rage: off"
+if arg._character then arg:cleartarget() end
+arg._hud.Text = "Ragebot V2: off"
 return
 end
 if not arg:hookmodules() then
-arg:setStatus("modules unavailable")
+arg._hud.Text = "Ragebot V2: modules unavailable"
 return
 end
-local lfk, lf = pcall(function() return arg._modules.fighter.LocalFighter end)
-local item = lfk and lf and lf.EquippedItem
-if not item then
-arg:setStatus("no weapon...")
-return
+arg:tickammo()
+arg:updatevoidspam()
+if cfg("AutoTarget") then
+if not arg._character or not valid(arg._character) then
+local t = arg:nearest()
+if t then arg:settarget(t) end
 end
-local char = arg:pickTarget()
-if not char then
-arg:setStatus("no target...")
-return
+elseif arg._character and not valid(arg._character) then
+arg:cleartarget()
 end
-local tp = Players:GetPlayerFromCharacter(char)
-local tname = tp and tp.Name or "enemy"
-if tick() - arg.last_shot < 0.1 then
-arg:setStatus("killing...", tname)
-return
+if arg._character then
+local root = arg._character:FindFirstChild("HumanoidRootPart")
+local atRoot = root ~= nil and root:FindFirstChild("Attachment") ~= nil
+if atRoot ~= arg._immune then
+arg._immune = atRoot
+if arg._immune then arg:surface() else arg:startsync() end
 end
-arg.last_shot = tick()
-local ok, err = pcall(arg.fire, arg, char)
-if ok then
-arg:setStatus("killing...", tname)
+if not arg._immune then
+arg:autoshoot()
+end
+end
+if cfg("Status") then
+local status
+if not arg._character then
+status = "idle"
+elseif arg._immune then
+status = "target immune"
+elseif cfg("VoidSpam") and arg._void.phase == "hide" then
+status = "void hide"
 else
-arg:setStatus("fire error", tname)
-warn("[Elisium Rage] " .. tostring(err))
+status = "attacking"
+end
+arg._hud.Text = ("Ragebot V2: %s"):format(status)
 end
 end
-index2.Update = function(arg, dt) end
 index2.Destroy = function(arg)
-if arg._conn then arg._conn:Disconnect() arg._conn = nil end
-pcall(function() arg._gui:Destroy() end)
+arg:cleartarget()
+if arg._oldcamupdate and arg._modules and arg._modules.camcontrol then
+pcall(function() arg._modules.camcontrol.Update = arg._oldcamupdate end)
+end
+arg._trove:Destroy()
 end
 return index2
 end
 tbl17.elcore = function()
-local c = tbl17.cache.elcore
-if not c then c = { c = fn35() } tbl17.cache.elcore = c end
+local c = tbl17.cache.rb2core
+if not c then c = { c = fn35() } tbl17.cache.rb2core = c end
 return c.c
 end
 end
@@ -648,7 +725,7 @@ local _acbOn = false
 local _acbLast = 0
 local function _acbWant()
 local r = _acbStore.Data.Ragebot
-local e = r and r.ElisiumRage
+local e = r and (r.RagebotV2 or r.ElisiumRage)
 if e and e.Enabled then return true end
 local n = _acbStore.Data.NebulaCounter
 if n and n.Enabled then return true end
@@ -694,8 +771,8 @@ local now = os.clock()
 if now - _acbLast < 0.5 then return end
 _acbLast = now
 local rb0 = _acbStore.Data.Ragebot
-if type(rb0) == "table" and type(rb0.ElisiumRage) ~= "table" then
-pcall(function() _acbStore:Set({ "Ragebot", "ElisiumRage" }, { AttackMode = "gun", PriorityWeapon = "primary", SwapWeaponOnEmpty = false, SwapWhen = "ammo reserve", AutoCrouch = false, SafeMethod = "none", UndergroundDepth = 10, VoidSpam = { Enabled = false, HideSeconds = 0.69, AttackSeconds = 0 }, AutoHeal = true, FFASmartTargeting = false, FFALowestHealth = true, FFAClosest = false, Status = true }) end)
+if type(rb0) == "table" and type(rb0.RagebotV2) ~= "table" then
+pcall(function() _acbStore:Set({ "Ragebot", "RagebotV2" }, { Enabled = false, AutoTarget = false, HitPart = "Head", ShootAttempts = 1, Prediction = false, PredictionMult = 1.2, VoidSpam = false, VoidShootTime = 1, VoidHideTime = 1, Status = true }) end)
 end
 if type(_acbStore.Data.NebulaCounter) ~= "table" then
 pcall(function() _acbStore:Set({ "NebulaCounter" }, { Enabled = false, Mode = "ue counter", Hud = true, KiciaCycleMs = 50, KiciaFlyMs = 25, KiciaBoost = 100000, KiciaBoostMs = 600, KiciaFlySpeed = 15000, KiciaZigAmp = 400, KiciaZigFreq = 8, KiciaDepth = 6, KiciaRadius = 30, VoidSpeed = 3000, Legits = true, Bots = true, MaxLegits = 1, LegitDelay = 3, LegitStay = 35, LegitGap = 50, LegitLead = 6, BotStay = 35, BotGap = 50, BotLead = 6 }) end)
@@ -861,7 +938,7 @@ end
 end]],
     "hyperslide-instance")
 src = rep(src, "if K.NebulaInst then K.NebulaInst:Update(arg2) end",
-    "if K.NebulaInst then K.NebulaInst:Update(arg2) end\nif K.HyperSlideInst then K.HyperSlideInst:Update(arg2) end",
+    "if K.NebulaInst then K.NebulaInst:Update(arg2) end\nif K.HyperSlideInst then K.HyperSlideInst:Update(arg2) end\nif K.ElisiumRageInst then K.ElisiumRageInst:Update(arg2) end",
     "hyperslide-heartbeat")
 src = rep(src, [[frame.Active = true
 frame.Visible = false
