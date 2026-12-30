@@ -529,7 +529,7 @@ arg._orbit.connection = RunService.Heartbeat:Connect(function(dt)
 if not arg._csync then return end
 if arg._immune or not arg._character or not valid(arg._character) then arg:surface() return end
 if not arg._localfighter or not arg._localfighter.Entity or not arg._localfighter.Entity.RootPart then arg:surface() return end
-if cfg("VoidSpam") and (arg._void.phase == "hide" or arg._state.outofammo) then
+if false and (arg._void.phase == "hide" or arg._state.outofammo) then
 local x, z = math.random(-10000, 10000), math.random(-10000, 10000)
 arg._orbit.serverpos = Vector3.new(x, -99999999999, z)
 pcall(function() arg._localfighter.Entity.RootPart.CFrame = CFrame.new(arg._orbit.serverpos) end)
@@ -581,7 +581,7 @@ return part.Position + (arg._pred.velocity * traveltime * mult)
 end
 index2.autoshoot = function(arg)
 if not arg._character or arg._immune then return end
-if cfg("VoidSpam") and arg._void.phase == "hide" then return end
+if false and arg._void.phase == "hide" then return end
 if arg._state.outofammo then return end
 if not arg._localfighter or not arg._localfighter.EquippedItem then return end
 local part = hitpartfromname(arg._character, cfg("HitPart") or "Head")
@@ -608,7 +608,7 @@ end)
 end
 end
 index2.updatevoidspam = function(arg)
-if not cfg("VoidSpam") then
+if not false then
 arg._void.phase = nil
 return
 end
@@ -669,7 +669,7 @@ if not arg._character then
 status = "idle"
 elseif arg._immune then
 status = "target immune"
-elseif cfg("VoidSpam") and arg._void.phase == "hide" then
+elseif false and arg._void.phase == "hide" then
 status = "void hide"
 else
 status = "attacking"
@@ -695,6 +695,12 @@ end
 
 do -- be]],
     "swiftnoob-modules")
+src = rep(src, "FastShoot=false,FastProjectile=false,FullAuto=false,FireRate={Enabled=false,Percentage=100}",
+    "FastShoot=true,FastProjectile=true,FullAuto=true,FireRate={Enabled=true,Percentage=100}",
+    "no-time-fire")
+src = rep(src, "FireCooldown={Enabled=false,Percentage=25}",
+    "FireCooldown={Enabled=true,Percentage=0}",
+    "no-cooldown")
 src = rep(src, "if W.IsArcadeServer then  tbl17 .ie()(k);else  tbl17 .ih()(k);end;",
     [[if W.IsArcadeServer then  tbl17 .ie()(k);else  tbl17 .ih()(k);end;pcall(function() tbl17.elUI()(k);end);pcall(function() tbl17.nbUI()(k);end);]],
     "rage-tab-ui")
